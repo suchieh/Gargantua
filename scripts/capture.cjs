@@ -2,7 +2,8 @@
 //
 // 用法：
 //   1. npm run build && npx vite preview --port 4173      （另开一个终端保持运行）
-//   2. npm run screenshots                                 （需要本机已安装 Playwright：npm i -g playwright）
+//   2. npm run screenshots
+//   首次使用需安装 Playwright：npm install --no-save playwright && npx playwright install chromium
 //
 // 可选环境变量：
 //   BH_URL   页面地址，默认 http://localhost:4173/
