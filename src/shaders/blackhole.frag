@@ -105,9 +105,9 @@ vec3 blackbodyRadiance(float T) {
 // 角向用 (cos φ, sin φ) 嵌入三维噪声，保证 φ = ±π 处没有接缝。
 float diskTurbulence(float r, float phi, float seed) {
   float lr = log(r);
-  vec3 p = vec3(cos(phi) * 1.5, sin(phi) * 1.5, lr * 16.0) + seed * vec3(17.13, 5.71, 3.37);
+  vec3 p = vec3(cos(phi) * 0.9, sin(phi) * 0.9, lr * 17.0) + seed * vec3(17.13, 5.71, 3.37);
   // 低频域扭曲：让丝状结构在径向上弯折、交织，看起来像湍流
-  vec3 pw = p * vec3(0.45, 0.45, 0.22);
+  vec3 pw = p * vec3(0.7, 0.7, 0.2);
   vec3 w = vec3(gnoise(pw), gnoise(pw + 7.3), gnoise(pw * 1.3 + 3.1));
   p += w * vec3(0.6, 0.6, 1.8);
   // 分形噪声：大尺度的团块和细碎的条纹
@@ -393,6 +393,7 @@ void main() {
       // 星光对静止观察者也有引力蓝移（亮度 ∝ g⁴）
       float gs = pow(1.0 / u_obsFactor, u_doppler);
       sky = skyColor(dOut, fp) * gs * gs * gs * gs;
+      if ((u_flags & 4) != 0) sky = vec3(0.05);   // 调试：均匀天空，阴影边界一目了然
     }
     acc += col + trans * sky;
   }

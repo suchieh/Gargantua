@@ -49,7 +49,7 @@ export class Renderer {
       alpha: false,
       depth: false,
       stencil: false,
-      preserveDrawingBuffer: true, // 便于截图脚本读取画布
+      preserveDrawingBuffer: false,
       powerPreference: 'high-performance',
     });
     if (!gl) throw new Error('你的浏览器不支持 WebGL2，无法运行本渲染器。请使用新版 Chrome / Edge / Firefox / Safari。');
