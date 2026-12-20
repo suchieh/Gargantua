@@ -4,6 +4,7 @@ import bhSrc from './shaders/blackhole.frag?raw';
 import downSrc from './shaders/bloom_down.frag?raw';
 import upSrc from './shaders/bloom_up.frag?raw';
 import compSrc from './shaders/composite.frag?raw';
+import accSrc from './shaders/accumulate.frag?raw';
 import { buildBlackbodyLUT, blackbodyLuminance } from './blackbody.js';
 
 const BLOOM_LEVELS = 6;
@@ -63,6 +64,7 @@ export class Renderer {
     this.progDown = program(gl, vs, downSrc);
     this.progUp = program(gl, vs, upSrc);
     this.progComp = program(gl, vs, compSrc);
+    this.progAcc = program(gl, vs, accSrc);
     this.vao = gl.createVertexArray();
 
     // 黑体色度查找表
@@ -118,6 +120,12 @@ export class Renderer {
       h = Math.max(1, h >> 1);
     }
     if (withOutput) set.out = this.createTarget(outW, outH, 'rgba8');
+    else {
+      // 时间累积用的两张历史缓冲（乒乓交替）
+      set.acc = [this.createTarget(sceneW, sceneH), this.createTarget(sceneW, sceneH)];
+      set.accIndex = 0;
+      set.accCount = 0;
+    }
     set.sceneW = sceneW; set.sceneH = sceneH; set.outW = outW; set.outH = outH;
     return set;
   }
@@ -127,6 +135,7 @@ export class Renderer {
     this.deleteTarget(set.scene);
     set.bloom.forEach((t) => this.deleteTarget(t));
     this.deleteTarget(set.out);
+    if (set.acc) set.acc.forEach((t) => this.deleteTarget(t));
   }
 
   ensureTargets(sceneW, sceneH, outW, outH) {
@@ -170,6 +179,7 @@ export class Renderer {
     gl.uniform1i(loc.u_maxSteps, opts.maxSteps);
     gl.uniform1i(loc.u_spp, opts.spp);
     gl.uniform1f(loc.u_seed, opts.seed || 0);
+    gl.uniform1i(loc.u_jitter, opts.jitter ? 1 : 0);
     gl.uniform1i(loc.u_flags, (s.showDisk ? 1 : 0) | (s.showSky ? 2 : 0) | (s.debug ? 4 : 0));
     gl.uniform3fv(loc.u_galDir, s.galDir);
     gl.activeTexture(gl.TEXTURE0);
@@ -181,13 +191,13 @@ export class Renderer {
   }
 
   // ---- 泛光 ----
-  drawBloom(set) {
+  drawBloom(set, srcTarget = set.scene) {
     const gl = this.gl;
     gl.bindVertexArray(this.vao);
     // 降采样
     gl.useProgram(this.progDown.p);
     gl.disable(gl.BLEND);
-    let src = set.scene;
+    let src = srcTarget;
     for (let i = 0; i < set.bloom.length; i++) {
       const dst = set.bloom[i];
       gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb);
@@ -219,7 +229,7 @@ export class Renderer {
   }
 
   // ---- 合成到屏幕（或导出用的 8 位缓冲）----
-  drawComposite(set, s, toFb = null) {
+  drawComposite(set, s, toFb = null, srcTarget = set.scene) {
     const gl = this.gl;
     const { p, loc } = this.progComp;
     gl.useProgram(p);
@@ -227,7 +237,7 @@ export class Renderer {
     gl.bindFramebuffer(gl.FRAMEBUFFER, toFb ? toFb.fb : null);
     gl.viewport(0, 0, set.outW, set.outH);
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, set.scene.tex);
+    gl.bindTexture(gl.TEXTURE_2D, srcTarget.tex);
     gl.uniform1i(loc.u_scene, 0);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, set.bloom[0].tex);
@@ -242,14 +252,41 @@ export class Renderer {
   }
 
   // 实时渲染一帧
-  renderFrame(s, quality, outW, outH) {
+  // taa: { reset: 视角或参数是否变化, minWeight: 动画进行时新帧的最小权重 }
+  renderFrame(s, quality, outW, outH, taa = { reset: true, minWeight: 1 }) {
+    const gl = this.gl;
     const sw = Math.max(16, Math.round(outW * quality.scale));
     const sh = Math.max(16, Math.round(outH * quality.scale));
     this.ensureTargets(sw, sh, outW, outH);
     const t = this.targets;
-    this.drawScene(t.scene, s, quality);
-    this.drawBloom(t);
-    this.drawComposite(t, s, null);
+    if (taa.reset) t.accCount = 0;
+    this.frameIndex = (this.frameIndex || 0) + 1;
+    this.drawScene(t.scene, s, { ...quality, jitter: true, seed: this.frameIndex % 1024 });
+
+    // 累积
+    const hist = t.acc[t.accIndex], dst = t.acc[1 - t.accIndex];
+    const w = Math.max(1 / (t.accCount + 1), taa.minWeight);
+    const { p, loc } = this.progAcc;
+    gl.useProgram(p);
+    gl.bindVertexArray(this.vao);
+    gl.disable(gl.BLEND);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb);
+    gl.viewport(0, 0, dst.w, dst.h);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, t.scene.tex);
+    gl.uniform1i(loc.u_cur, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, hist.tex);
+    gl.uniform1i(loc.u_hist, 1);
+    gl.uniform1f(loc.u_weight, w);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.activeTexture(gl.TEXTURE0);
+    t.accIndex = 1 - t.accIndex;
+    t.accCount = Math.min(t.accCount + 1, 4096);
+
+    this.drawBloom(t, dst);
+    this.drawComposite(t, s, null, dst);
+    return t.accCount;
   }
 
   // 高质量离线渲染（分块 + 多重采样），返回 RGBA8 像素

@@ -348,7 +348,7 @@ new ResizeObserver(resize).observe(canvas);
 resize();
 
 const hud = document.getElementById('hud');
-let last = performance.now(), fpsAvg = 0, frames = 0;
+let last = performance.now(), fpsAvg = 0, frames = 0, lastHud = 0, lastKey = '';
 const TIME_SCALE = 12; // 每秒推进的坐标时间（M）；r = 6 处轨道周期约 92M ≈ 7.7 秒
 
 function frame(now) {
@@ -359,15 +359,24 @@ function frame(now) {
   if (!state.paused) state.time += dt * P.speed * TIME_SCALE;
 
   let q = QUALITY[P.quality];
+  const interacting = now < state.interactingUntil;
   // 高画质档在拖动视角时临时降低分辨率，松手后恢复
-  if (P.quality === 'high' && now < state.interactingUntil) q = { ...QUALITY.balanced, scale: 0.5 };
-  renderer.renderFrame(sceneState(), q, outW, outH);
+  if (P.quality === 'high' && interacting) q = { ...QUALITY.balanced, scale: 0.5 };
+
+  // 参数或视角变化时清空时间累积；只有盘在转动时，给新帧一个最小权重
+  const key = JSON.stringify([P, state.showDisk, state.showSky, outW, outH, q.scale, q.maxSteps]);
+  const reset = key !== lastKey;
+  lastKey = key;
+  const animating = !state.paused && P.speed > 0;
+  const n = renderer.renderFrame(sceneState(), q, outW, outH, { reset, minWeight: animating ? 0.2 : 0 });
 
   frames++;
   fpsAvg = fpsAvg ? fpsAvg * 0.92 + (1 / Math.max(dt, 1e-3)) * 0.08 : 1 / Math.max(dt, 1e-3);
-  if (frames % 15 === 0) {
+  if (now - lastHud > 400) {
+    lastHud = now;
     const sw = Math.round(outW * q.scale), sh = Math.round(outH * q.scale);
-    hud.textContent = `${fpsAvg.toFixed(0)} FPS · 内部分辨率 ${sw}×${sh} · 距离 ${P.dist.toFixed(1)}M · 倾角 ${P.incl.toFixed(0)}°`;
+    const acc = animating ? '' : ` · 已累积 ${n} 帧`;
+    hud.textContent = `${fpsAvg.toFixed(0)} FPS · 内部分辨率 ${sw}×${sh}${acc} · 距离 ${P.dist.toFixed(1)}M · 倾角 ${P.incl.toFixed(0)}°`;
   }
   if (frames === 2) window.__bh.ready = true;
 }

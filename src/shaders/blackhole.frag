@@ -30,6 +30,7 @@ uniform float u_stepScale;    // 步长 = stepScale · r
 uniform int   u_maxSteps;
 uniform int   u_spp;          // 每像素采样数（导出时 > 1）
 uniform float u_seed;
+uniform int   u_jitter;       // 1 = 每帧亚像素抖动（时间累积抗锯齿）
 uniform int   u_flags;        // bit0: 显示吸积盘  bit1: 显示星空  bit2: 调试（显示红移因子 g）
 uniform vec3  u_galDir;       // 背景星系方向（用来演示爱因斯坦环）
 uniform sampler2D u_bbLUT;    // 黑体辐射色度查找表（亮度归一化的线性 sRGB）
@@ -338,7 +339,8 @@ void traceRay(vec3 pos, vec3 dir, out vec3 col, out float trans, out vec3 dirOut
       float t = x0.y / (x0.y - x.y);
       vec3 p = mix(x0, x, t);
       float rp = length(p);
-      if (rp > u_diskIn && rp < u_diskOut) {
+      // 忽略紧贴相机的交点：相机恰好处在盘平面内时，不把“自己脚下”的盘算进去
+      if (rp > u_diskIn && rp < u_diskOut && dot(p - pos, p - pos) > 0.25) {
         vec4 c = shadeDisk(p, normalize(v), ell);
         col += trans * c.rgb;
         trans *= 1.0 - c.a;
@@ -371,7 +373,7 @@ void main() {
 
   for (int s = 0; s < 64; s++) {
     if (s >= u_spp) break;
-    vec2 jitter = u_spp > 1 ? r2seq(float(s) + u_seed) - 0.5 : vec2(0.0);
+    vec2 jitter = (u_spp > 1 || u_jitter == 1) ? r2seq(float(s) + u_seed * float(u_spp)) - 0.5 : vec2(0.0);
     vec2 ndc = ((gl_FragCoord.xy + jitter) / u_resolution) * 2.0 - 1.0;
     vec3 d = normalize(u_camFwd + ndc.x * aspect * u_tanHalfFov * u_camRight + ndc.y * u_tanHalfFov * u_camUp);
 
