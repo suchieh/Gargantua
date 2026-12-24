@@ -1,6 +1,4 @@
-#version 300 es
 // 泛光升采样：3x3 帐篷滤波，结果以加法混合叠加到上一级
-precision highp float;
 uniform sampler2D u_src;
 uniform vec2 u_srcTexel;
 uniform float u_radius;

@@ -2,7 +2,8 @@
 node_modules/
 
 # 构建产物
-dist/
+dist/*
+!dist/Gargantua.html
 dist-ssr/
 *.local
 

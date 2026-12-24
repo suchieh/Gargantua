@@ -3,55 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Gargantua · 史瓦西黑洞实时光线追踪</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='32' rx='30' ry='9' fill='%23f6a14a'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23000' stroke='%23ffd9a0' stroke-width='2'/%3E%3C/svg%3E" />
+    <title>Gargantua · 自转黑洞</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060912'/%3E%3Cellipse cx='32' cy='33' rx='27' ry='7' fill='none' stroke='%23e8cf9f' stroke-width='3'/%3E%3Ccircle cx='32' cy='30' r='12' fill='%23000' stroke='%23dfe9ff' stroke-width='2.5'/%3E%3C/svg%3E" />
   </head>
   <body>
-    <canvas id="view"></canvas>
-
-    <aside id="panel">
-      <header>
-        <h2>Gargantua 黑洞</h2>
-        <button id="btn-toggle" type="button" title="展开 / 收起面板">参数</button>
-      </header>
-      <div class="body">
-        <p class="tip">拖动画面旋转视角，滚轮（或双指）缩放。鼠标停在参数上可看说明。</p>
-
-        <div id="controls"></div>
-
-        <h3>显示</h3>
-        <div class="checks">
-          <label><input type="checkbox" id="chk-disk" /> 吸积盘</label>
-          <label><input type="checkbox" id="chk-sky" /> 星空</label>
-          <label><input type="checkbox" id="chk-pause" /> 暂停转动</label>
-        </div>
-
-        <h3>画质</h3>
-        <label class="row select">
-          <span class="name">画质档位</span>
-          <select id="quality"></select>
-          <small>预览：半分辨率、较大积分步长，保证流畅；高画质：全分辨率、更小步长、每像素 2 次采样。</small>
-        </label>
-        <label class="row select">
-          <span class="name">导出分辨率</span>
-          <select id="export-res">
-            <option value="window">当前窗口 ×2</option>
-            <option value="1920x1080">1920 × 1080</option>
-            <option value="2560x1440" selected>2560 × 1440</option>
-            <option value="3840x2160">3840 × 2160（很慢）</option>
-          </select>
-        </label>
-        <button id="btn-export" type="button" class="primary">导出当前画面为 PNG</button>
-        <div id="progress" hidden><i></i></div>
-        <small class="note">导出使用比“高画质”更细的积分步长和每像素 12 次采样，分块渲染，可能需要几秒到几十秒。</small>
-
-        <button id="btn-reset" type="button">重置所有参数</button>
-      </div>
-    </aside>
-
-    <div id="hud"></div>
-    <div id="error" hidden></div>
-
+    <canvas id="view" tabindex="0" aria-label="黑洞实时画面。拖动旋转，滚轮缩放。"></canvas>
+    <div id="veil">正在准备</div>
+    <div id="ui"></div>
+    <div id="error" role="alert" hidden></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
