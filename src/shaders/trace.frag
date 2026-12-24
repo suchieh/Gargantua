@@ -89,7 +89,12 @@ Look locate(vec3 x, float ts) {
   return k;
 }
 // 到表面的归一化高度：< 1 在盘内。低频密度决定当地厚度，所以表面有起伏
-float surfaceZ(Look k) { return abs(k.zeta) / (0.35 + 1.75 * k.low); }
+// 盘的外缘参差不齐：低频密度高的地方伸得远，低的地方早早断开
+float outerEdge(Look k) {
+  float e = 1.0 - smoothstep(0.34, 1.0, (k.r - u_rin) / (u_rout - u_rin) + 0.95 * (0.42 - k.low));
+  return e * e;
+}
+float surfaceZ(Look k) { return abs(k.zeta) / ((0.35 + 1.75 * k.low) * (0.12 + 0.88 * sqrt(outerEdge(k)))); }
 
 // 盘的一次体积采样：返回 (密度, 热斑, 气体测得的频率, 覆盖度)
 vec4 diskSample(vec3 x, Look k, float zz, float E, float L, float lod) {
@@ -105,8 +110,7 @@ vec4 diskSample(vec3 x, Look k, float zz, float E, float L, float lod) {
 
   float dens = q.x * q.x * 6.0 * exp(1.7 * det);
   // 边缘：外缘逐渐散开，内缘在 ISCO 以内按坠落稀释
-  float outer = 1.0 - smoothstep(0.38, 1.0, (r - u_rin) / (u_rout - u_rin) + 0.55 * (0.42 - low));
-  outer *= outer;
+  float outer = outerEdge(k);
   float inner = r >= u_rin ? 1.0 : exp(-5.0 * (u_rin - r) / max(u_rin - u_rp, 0.05));
   dens *= outer * inner;
 
@@ -156,7 +160,7 @@ void traceRay(vec2 px, float dith, out vec3 col, out float T, out vec3 dir, out 
     float r = r0;
     float D = r * r - 2.0 * r + a * a;
     bool outgoing = r > u_rp && w0 * D > E * (r * r + a * a) - a * L;
-    if (outgoing && r < u_rp + u_capture) { crit = max(crit, sweep - 2.2); break; }
+    if (outgoing && r < u_rp + u_capture) { crit = max(crit, sweep - 3.4); break; }
     float speed = length(v0);
     float rd = -dot(x, v0) / r;
     if (r > u_rEsc && rd > 0.0) { esc = 1.0; crit = sweep - 5.0; break; }
@@ -240,20 +244,23 @@ void traceRay(vec2 px, float dith, out vec3 col, out float T, out vec3 dir, out 
 
           // ---- 温度剖面：内侧最热，向外按幂律下降 ----
           float xr = u_rin / max(rq, u_rin);
-          float prof = pow(xr, 0.92) * pow(max(1.0 - 0.72 * sqrt(xr), 0.0), 0.25) * 1.375 + 0.03;
+          // 吸积率相同时，自旋越小内缘越远、引力能释放得越少，盘就越冷
+          float prof = pow(xr, 0.92) * pow(2.3209 / u_rin, 0.55) * pow(max(1.0 - 0.72 * sqrt(xr), 0.0), 0.25) * 1.375 + 0.035;
           float dens = g4.x, heat = g4.y;
           float Tem = u_temp * prof * (0.90 + 0.10 * min(dens, 2.0) + 0.22 * heat);
           float Y; vec3 c = bbColor(ge * Tem, Y);
-          float em = pow(Y, u_gamma) * (0.05 + 0.75 * dens * sqrt(dens) + 3.0 * heat);
-          c = max(mix(vec3(1.0), c, 1.08), 0.0);
-          float tau = u_opacity * (dens + 0.6 * heat + 0.16 * g4.w) * ds / sliceHalfHeight(rq);
+          float em = pow(Y, u_gamma) * (0.045 + 0.75 * dens * sqrt(dens) + 3.0 * heat);
+          // 调色：较冷的气体向深红偏一点（黑体本色在低亮度下会显得发棕）
+          c = pow(max(c, 0.0), vec3(1.0, 1.0, 1.0) + vec3(0.0, 0.62, 0.80) * smoothstep(4800.0, 1700.0, ge * Tem));
+          // 外盘逐渐稀薄，边缘成为透出星光的深红残丝
+          float tau = u_opacity * mix(1.0, 0.22, smoothstep(0.25, 0.85, (rq - u_rin) / (u_rout - u_rin))) * (dens + 0.6 * heat + 0.16 * g4.w) * ds / sliceHalfHeight(rq);
           float ex = exp(-tau);
           if ((u_flags & 2) != 0) { c = vec3(max(gs - 1.0, 0.0), 0.1, max(1.0 - gs, 0.0)) * 2.0; em = 1.0; }
           col += T * c * em * u_bright * (1.0 - ex);
           T *= ex;
           if (T < 0.003) break;
         }
-        if (T < 0.003) { T = 0.0; break; }
+        if (T < 0.003) { T = 0.0; crit = max(crit, sweep - 4.0); break; }
       }
     }
     t += dtS; path += seg;

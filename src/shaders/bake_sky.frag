@@ -80,12 +80,12 @@ void main() {
 
   vec3 col = vec3(0.0011, 0.0018, 0.0048);                                      // 深靛蓝底
   col += vec3(0.0010, 0.0021, 0.0062) * clamp(0.5 + 1.6 * fbm(d * 1.6 + 5.0, 5), 0.0, 1.6);   // 大片淡蓝起伏
-  vec3 star = mix(vec3(0.30, 0.47, 1.0), vec3(1.0, 0.78, 0.55), 0.06 + 0.62 * bulge * bulge * bulge);
-  col += star * band * cloud * mix(0.046, 0.105, bulge * bulge * bulge) * trans;
+  vec3 star = mix(vec3(0.24, 0.42, 1.0), vec3(1.0, 0.74, 0.50), 0.02 + 0.50 * pow(bulge, 4.0));
+  col += star * band * cloud * mix(0.066, 0.125, bulge * bulge * bulge) * trans;
   col += vec3(0.30, 0.40, 0.85) * wide * 0.006 * (0.6 + 0.6 * wv.y);
   // 零星的电离氢区，非常克制
   float h2 = smoothstep(0.42, 0.75, fbm(d * 8.0 + 31.0, 5) + 0.25 * band) * band;
-  col += vec3(0.85, 0.22, 0.32) * h2 * 0.012 * trans;
+  col += vec3(0.85, 0.22, 0.32) * h2 * 0.005 * trans;
 
   // 暗星：密度跟着银河走
   float dm = (0.35 + 1.4 * band * cloud) * mix(1.0, trans, 0.85);
