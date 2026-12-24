@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Gargantua · 自转黑洞</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060912'/%3E%3Cellipse cx='32' cy='33' rx='27' ry='7' fill='none' stroke='%23e8cf9f' stroke-width='3'/%3E%3Ccircle cx='32' cy='30' r='12' fill='%23000' stroke='%23dfe9ff' stroke-width='2.5'/%3E%3C/svg%3E" />
+    <style>:root{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;--ink:214 224 240;--gold:#e6cc9a;--line:rgb(var(--ink) / .16);--glass:#070a12b8;--fs:13px;--gap:24px}*{box-sizing:border-box}html,body{height:100%;color:rgb(var(--ink) / .86);font:400 var(--fs)/1.5 "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;letter-spacing:.04em;-webkit-font-smoothing:antialiased;background:#000;margin:0;overflow:hidden}#view{cursor:grab;touch-action:none;outline:none;width:100%;height:100%;display:block;position:fixed;inset:0}#view.drag{cursor:grabbing}#veil{pointer-events:none;opacity:1;background:#000;position:fixed;inset:0}#ui{pointer-events:none;-webkit-user-select:none;user-select:none;transition:opacity .35s;position:fixed;inset:0}#ui.off{opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}#ui>*{pointer-events:auto}button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;background:0 0;border:0;padding:0}button:focus-visible,input:focus-visible,select:focus-visible{outline:1px solid var(--gold);outline-offset:3px;border-radius:2px}svg.i{fill:none;stroke:currentColor;stroke-width:1.25px;stroke-linecap:round;stroke-linejoin:round;width:16px;height:16px;display:block}.num{font-variant-numeric:tabular-nums}.dock{left:var(--gap);right:var(--gap);opacity:.62;align-items:center;gap:22px;height:34px;transition:opacity .4s;display:flex;position:absolute;bottom:18px}#ui.idle .dock{opacity:.34}.dock:hover,.dock:focus-within{opacity:1!important}.dock button{white-space:nowrap;height:34px;color:rgb(var(--ink) / .72);text-shadow:0 0 6px #000c;align-items:center;gap:8px;transition:color .2s;display:flex;position:relative}.dock button:hover{color:rgb(var(--ink))}.dock button:after{content:"";background:var(--gold);height:1px;transition:transform .35s;position:absolute;bottom:4px;left:0;right:0;transform:scaleX(0)}.dock button.on{color:rgb(var(--ink))}.dock button.on:after{transform:scaleX(1)}.dock .sp{flex:1}.panel{right:var(--gap);width:284px;max-height:calc(100% - 66px - var(--gap));background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);scrollbar-width:thin;scrollbar-color:rgb(var(--ink) / .2) transparent;border-radius:3px;padding:16px 18px 18px;transition:opacity .25s,transform .25s,visibility .25s;position:absolute;bottom:66px;overflow-y:auto}.panel.hide{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px)}.row{grid-template-columns:1fr auto;align-items:baseline;padding:7px 0 5px;display:grid}.row b{color:rgb(var(--ink) / .66);font-weight:400}.row output{font-variant-numeric:tabular-nums}.row input{grid-column:1/-1}input[type=range]{appearance:none;cursor:pointer;background:0 0;width:100%;height:18px;margin:0}input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg, var(--gold) var(--p,0%), rgb(var(--ink) / .24) var(--p,0%));height:1px}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;border:1px solid var(--gold);background:#0a0e18;border-radius:50%;width:9px;height:9px;margin-top:-4px;transition:background .2s}input[type=range]:hover::-webkit-slider-thumb{background:var(--gold)}input[type=range]:active::-webkit-slider-thumb{background:var(--gold)}.note{color:rgb(var(--ink) / .46);font-variant-numeric:tabular-nums;margin:1px 0 6px;font-size:11px;line-height:1.6}.seg{border:1px solid var(--line);border-radius:2px;margin:9px 0 2px;display:flex}.seg button{height:26px;color:rgb(var(--ink) / .6);flex:1}.seg button+button{border-left:1px solid var(--line)}.seg button.on{color:var(--gold);background:#e6cc9a14}.line{justify-content:space-between;align-items:center;padding:7px 0;display:flex}.panel hr{border:0;border-top:1px solid var(--line);margin:12px 0 8px}.panel .more{width:100%;height:28px;color:rgb(var(--ink) / .66);justify-content:space-between;align-items:center;display:flex}.panel .more svg{transition:transform .25s}.panel .more[aria-expanded=true] svg{transform:rotate(180deg)}.act{border:1px solid var(--line);height:28px;color:rgb(var(--ink) / .8);border-radius:2px;padding:0 12px}.act:hover{border-color:var(--gold);color:var(--gold)}.act:disabled{opacity:.5;cursor:progress}select{font:inherit;letter-spacing:inherit;color:inherit;border:1px solid var(--line);background:#0a0e18;border-radius:2px;height:28px;padding:0 6px}.sw{border:1px solid rgb(var(--ink) / .35);border-radius:7px;width:26px;height:13px;position:relative}.sw:after{content:"";background:rgb(var(--ink) / .5);border-radius:50%;width:7px;height:7px;transition:transform .2s,background .2s;position:absolute;top:2px;left:2px}.sw[aria-checked=true]{border-color:var(--gold)}.sw[aria-checked=true]:after{background:var(--gold);transform:translate(13px)}.fall{left:var(--gap);right:var(--gap);opacity:.62;align-items:center;gap:18px;height:34px;transition:opacity .4s;display:flex;position:absolute;bottom:18px}#ui.idle .fall{opacity:.22}.fall:hover,.fall:focus-within{opacity:1!important}.fall button{height:34px;color:rgb(var(--ink) / .78);white-space:nowrap;align-items:center;gap:8px;display:flex}.fall button:hover{color:rgb(var(--ink))}.fall .track{flex:1;display:flex;position:relative}.fall .tick{background:rgb(var(--ink) / .5);pointer-events:none;width:1px;height:12px;position:absolute;top:3px}.fall .r{text-align:right;min-width:76px}.crossed{left:var(--gap);letter-spacing:.12em;color:rgb(var(--ink) / .62);opacity:0;font-size:11px;transition:opacity 1.6s;position:absolute;bottom:58px;pointer-events:none!important}.crossed.on{opacity:1}.cmp{position:absolute;inset:0;pointer-events:none!important}.cmp:before{content:"";background:rgb(var(--ink) / .22);width:1px;position:absolute;top:0;bottom:0;left:50%}.cmp div{top:var(--gap);text-align:center;letter-spacing:.1em;text-shadow:0 0 8px #000;width:50%;font-size:15px;position:absolute}.cmp div+div{left:50%}.cmp small{color:rgb(var(--ink) / .6);font-variant-numeric:tabular-nums;margin-top:3px;font-size:11px;display:block}.hint{letter-spacing:.1em;color:rgb(var(--ink) / .62);white-space:nowrap;text-shadow:0 0 6px #000;opacity:0;font-size:11.5px;transition:opacity .8s;position:absolute;top:calc(100% - 84px);left:50%;transform:translate(-50%);pointer-events:none!important}.hint.on{opacity:1}[hidden]{display:none!important}#error{white-space:pre-wrap;text-align:center;background:#04060b;place-items:center;padding:48px;font-size:14px;line-height:1.9;display:grid;position:fixed;inset:0}@media (max-width:760px){:root{--gap:14px}.dock{scrollbar-width:none;gap:14px;overflow-x:auto}.dock .act-t{display:none}.panel{width:auto;left:var(--gap);max-height:56%}}@media (prefers-reduced-motion:reduce){*{transition-duration:10ms!important}}
+</style>
+  </head>
+  <body>
+    <canvas id="view" tabindex="0" aria-label="黑洞实时画面。拖动旋转，滚轮缩放。"></canvas>
+    <div id="veil"></div>
+    <div id="ui"></div>
+    <div id="error" role="alert" hidden></div>
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))t(e);new MutationObserver(e=>{for(let n of e)if(n.type===`childList`)for(let e of n.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&t(e)}).observe(document,{childList:!0,subtree:!0});function t(e){var t;if(e.ep)return;e.ep=!0;let n=(t={},e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t);fetch(e.href,n)}})();var e=`#version 300 es
+// 全屏三角形：不需要顶点缓冲，用 gl_VertexID 生成 3 个顶点覆盖整个视口
+out vec2 v_uv;
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  v_uv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}
+`,t=`// 整数哈希与梯度噪声
+uvec3 pcg3d(uvec3 v) {
+  v = v * 1664525u + 1013904223u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  v ^= v >> 16u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  return v;
+}
+vec3 hash3(ivec3 p) { return vec3(pcg3d(uvec3(p + 32768))) * (1.0 / 4294967295.0); }
+
+// 二维梯度噪声，x 方向以整数 period 为周期（用于 φ 方向，天然没有接缝），输出约 [-1, 1]
+float pnoise(vec2 p, int period, int seed) {
+  vec2 ip = floor(p), f = p - ip;
+  ivec2 i = ivec2(ip);
+  int x0 = ((i.x % period) + period) % period, x1 = (x0 + 1) % period;
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  vec2 g00 = hash3(ivec3(x0, i.y, seed)).xy * 2.0 - 1.0;
+  vec2 g10 = hash3(ivec3(x1, i.y, seed)).xy * 2.0 - 1.0;
+  vec2 g01 = hash3(ivec3(x0, i.y + 1, seed)).xy * 2.0 - 1.0;
+  vec2 g11 = hash3(ivec3(x1, i.y + 1, seed)).xy * 2.0 - 1.0;
+  float a = mix(dot(g00, f), dot(g10, f - vec2(1, 0)), u.x);
+  float b = mix(dot(g01, f - vec2(0, 1)), dot(g11, f - vec2(1, 1)), u.x);
+  return 1.7 * mix(a, b, u.y);
+}
+
+float gnoise(vec3 p) {
+  vec3 ip = floor(p), f = p - ip;
+  ivec3 i = ivec3(ip);
+  vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  float n[8];
+  for (int k = 0; k < 8; k++) {
+    ivec3 o = ivec3(k & 1, (k >> 1) & 1, (k >> 2) & 1);
+    n[k] = dot(hash3(i + o) * 2.0 - 1.0, f - vec3(o));
+  }
+  return 1.6 * mix(mix(mix(n[0], n[1], u.x), mix(n[2], n[3], u.x), u.y),
+                   mix(mix(n[4], n[5], u.x), mix(n[6], n[7], u.x), u.y), u.z);
+}
+float fbm(vec3 p, int oct) {
+  float s = 0.0, a = 0.5;
+  for (int i = 0; i < oct; i++) { s += a * gnoise(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; }
+  return s;
+}
+float ridged(vec3 p, int oct) {
+  float s = 0.0, a = 0.5, w = 1.0;
+  for (int i = 0; i < oct; i++) {
+    float n = 1.0 - abs(gnoise(p));
+    n *= n * w; w = clamp(n * 1.6, 0.0, 1.0);
+    s += a * n; p = p * 2.07 + vec3(5.1, 1.3, 7.7); a *= 0.5;
+  }
+  return s;
+}
+`,n=`// 盘中气体的运动学（trace.frag 与 bake_disk.frag 共用）
+uniform float u_a;          // 自旋
+uniform float u_rp;         // 外视界
+uniform float u_isco;       // 最内稳定圆轨道
+uniform vec2  u_plungeEL;   // ISCO 圆轨道的 E、L：以内的气体带着它们坠落
+
+// ISCO 以内坠落气体的四维速度 (u^t, u^r, u^φ)，Kerr–Schild 坐标，写成视界处不发散的形式
+vec3 plungeU(float r) {
+  float a = u_a, E = u_plungeEL.x, L = u_plungeEL.y;
+  float r2 = r * r, D = r2 - 2.0 * r + a * a;
+  float P = E * (r2 + a * a) - a * L;
+  float K = r2 + (L - a * E) * (L - a * E);
+  float sq = sqrt(max(P * P - D * K, 0.0));
+  float k = K / (P + sq);
+  return vec3(-a * (a * E - L) + P + 2.0 * r * k, -sq, -(a * E - L) + a * k) / r2;
+}
+// 坐标角速度 Ω = dφ/dt
+float gasOmega(float r) {
+  if (r >= u_isco) return 1.0 / (r * sqrt(r) + u_a);
+  vec3 u = plungeU(r);
+  return u.z / u.x;
+}
+`,r=`// =====================================================================
+//  盘面湍流的“时间切片”烘焙
+//
+//  每个切片是某一坐标时刻 u_time 的盘面图样，坐标为（φ, ln r）。
+//  气体只做一件事：以 Ω(r) 转动。所有结构都在随气体转动的坐标里定义，
+//  较差转动自己把团块拉成拖尾的旋臂和细丝——丝状纹理不是画出来的，是剪切出来的。
+//
+//  为了不让图样无限缠紧，每个团块都有寿命。寿命与当地轨道周期成正比，
+//  沿 ln r 分成许多环带，各环带周期不同、相位随机，所以不会出现整盘同步的“呼吸”。
+//
+//  输出：R = 密度（对数编码），G = 热斑
+// =====================================================================
+uniform float u_time;
+uniform vec2  u_lnr;        // ln r 的范围
+in vec2 v_uv;
+out vec4 fragColor;
+
+const float ZONE = 0.30;    // 环带宽度（ln r）
+const float LIFE = 0.95;    // 寿命 / 当地轨道周期
+
+// 一代图样。q = (φ₀ / 2π, ln r)，φ₀ 是诞生时刻的方位角
+vec3 pattern(vec2 q, int seed) {
+  // 卷曲：低频位移场让细丝打弯、断裂
+  vec2 w = vec2(pnoise(vec2(q.x * 9.0, q.y * 2.6 + 3.1), 9, seed + 11),
+                pnoise(vec2(q.x * 9.0, q.y * 2.6 + 7.9), 9, seed + 12));
+  vec2 w2 = vec2(pnoise(vec2(q.x * 31.0, q.y * 8.0), 31, seed + 13),
+                 pnoise(vec2(q.x * 31.0, q.y * 8.0 + 4.4), 31, seed + 14));
+  q += w * vec2(0.020, 0.11) + w2 * vec2(0.006, 0.030);
+  // 大尺度团块
+  float big = 0.9 * pnoise(vec2(q.x * 3.0, q.y * 1.4), 3, seed) + 0.6 * pnoise(vec2(q.x * 7.0, q.y * 3.0), 7, seed + 1);
+  // 中尺度
+  float mid = 0.55 * pnoise(vec2(q.x * 9.0, q.y * 7.0), 9, seed + 2)
+            + 0.42 * pnoise(vec2(q.x * 17.0, q.y * 19.0), 17, seed + 3)
+            + 0.28 * pnoise(vec2(q.x * 31.0, q.y * 49.0), 31, seed + 4);
+  // 细丝：脊状噪声，细的一级只长在粗的一级附近
+  float r1 = 1.0 - abs(pnoise(vec2(q.x * 9.0, q.y * 13.0), 9, seed + 5));
+  float r2 = 1.0 - abs(pnoise(vec2(q.x * 19.0, q.y * 37.0), 19, seed + 6));
+  float r3 = 1.0 - abs(pnoise(vec2(q.x * 37.0, q.y * 96.0), 37, seed + 7));
+  r1 *= r1; r1 *= r1; r2 *= r2; r2 *= r2; r3 *= r3; r3 *= r3;
+  float fil = 0.50 * (r1 - 0.42) + 0.46 * (r2 - 0.42) * (0.55 + r1) + 0.34 * (r3 - 0.42) * (0.5 + r2);
+  return vec3(big, mid, fil);
+}
+
+void main() {
+  float phi = v_uv.x;                                    // φ / 2π
+  float lr = mix(u_lnr.x, u_lnr.y, v_uv.y), r = exp(lr);
+  float om = gasOmega(r) / TAU;
+
+  float z = lr / ZONE, kz = floor(z), fz = z - kz;
+  fz = fz * fz * (3.0 - 2.0 * fz);
+  vec3 n = vec3(0.0);
+  float s2 = 0.0;
+  for (int i = 0; i < 2; i++) {
+    float k = kz + float(i), wz = i == 0 ? 1.0 - fz : fz;
+    if (wz < 0.002) continue;
+    float rk = max(exp(k * ZONE), u_isco);
+    float P = LIFE * TAU * (rk * sqrt(rk) + u_a);
+    vec3 h = hash3(ivec3(int(k), 71, 5));
+    for (int j = 0; j < 2; j++) {
+      float ph = u_time / P + h.x + 0.5 * float(j);
+      float cyc = floor(ph), tau = ph - cyc;
+      float w = sin(PI * tau); w *= w * wz;
+      // 诞生时就带一点拖尾，之后被较差转动继续拉长
+      float q = phi - om * (tau + 0.12) * P + h.y;
+      int seed = (int(k) + 40) * 977 + int(mod(cyc, 4096.0)) * 61 + j * 31;
+      n += w * pattern(vec2(q, lr), seed);
+      s2 += w * w;
+    }
+  }
+  n /= sqrt(max(s2, 1e-4));                               // 保持方差，交叉淡化时不变灰
+
+  // 对数正态：亮丝真的亮，缝真的暗
+  float L = 1.25 * n.x + 0.85 * n.y + 1.9 * n.z;
+  float dens = exp(1.25 * L - 0.60);
+
+  // 热斑：各自生成、被剪切成弧、变淡消失
+  float heat = 0.0;
+  for (int s = 0; s < 14; s++) {
+    vec3 a = hash3(ivec3(s, 3, 911));
+    // 内圈多、外圈少
+    float r0b = u_isco * exp(mix(0.10, 1.45, (float(s) + a.x) / 14.0));
+    float P = TAU * (r0b * sqrt(r0b) + u_a) * mix(2.0, 3.0, a.y);
+    float ph = u_time / P + a.z, cyc = floor(ph), tau = ph - cyc;
+    vec3 b = hash3(ivec3(s, int(mod(cyc, 4096.0)), 353));
+    float r0 = r0b * exp((b.x - 0.5) * 0.10);
+    float env = smoothstep(0.0, 0.10, tau) * (1.0 - smoothstep(0.45, 1.0, tau));
+    float d = phi - b.y - om * tau * P;
+    d = (d - floor(d + 0.5)) * TAU;
+    float sr = mix(0.030, 0.055, b.z), sp = mix(0.10, 0.22, a.y);
+    float e = (lr - log(r0)) / sr;
+    float core = exp(-0.5 * (e * e + d * d / (sp * sp)));
+    float tail = 0.35 * exp(-0.5 * (e * e * 0.35 + d * d / (sp * sp * 6.0)));
+    heat += env * (core + tail) * mix(0.5, 1.0, a.x);
+  }
+  heat *= 0.65 + 0.5 * clamp(dens, 0.0, 1.6);
+  fragColor = vec4(sqrt(clamp(dens / 6.0, 0.0, 1.0)), clamp(heat, 0.0, 1.0), 0.0, 1.0);
+}
+`,i=`// 只给纹理数组的一层生成缩小级别（generateMipmap 会把所有层重做一遍，造成卡顿）
+uniform sampler2DArray u_src;   // 基准级别已设为上一级
+uniform float u_layer;
+in vec2 v_uv;
+out vec4 fragColor;
+void main() { fragColor = textureLod(u_src, vec3(v_uv, u_layer), 0.0); }
+`,a=`// 微细节：一张双向无缝的细丝纹理。trace.frag 把它贴在每个时间切片的共动坐标里，
+// 只存活一个切片间隔就淡出，所以会被剪切、但不会越缠越密。
+in vec2 v_uv;
+out vec4 fragColor;
+float tnoise(vec2 p, ivec2 per, int seed) {
+  vec2 ip = floor(p), f = p - ip;
+  ivec2 a = ivec2(ip) % per, b = (a + 1) % per;
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  vec2 g00 = hash3(ivec3(a.x, a.y, seed)).xy * 2.0 - 1.0, g10 = hash3(ivec3(b.x, a.y, seed)).xy * 2.0 - 1.0;
+  vec2 g01 = hash3(ivec3(a.x, b.y, seed)).xy * 2.0 - 1.0, g11 = hash3(ivec3(b.x, b.y, seed)).xy * 2.0 - 1.0;
+  return 1.7 * mix(mix(dot(g00, f), dot(g10, f - vec2(1, 0)), u.x), mix(dot(g01, f - vec2(0, 1)), dot(g11, f - vec2(1, 1)), u.x), u.y);
+}
+void main() {
+  vec2 q = v_uv;
+  vec2 w = vec2(tnoise(q * vec2(5, 4), ivec2(5, 4), 1), tnoise(q * vec2(5, 4), ivec2(5, 4), 2));
+  vec2 w2 = vec2(tnoise(q * vec2(17, 13), ivec2(17, 13), 3), tnoise(q * vec2(17, 13), ivec2(17, 13), 4));
+  q = fract(q + w * vec2(0.05, 0.10) + w2 * vec2(0.012, 0.028));
+  float s = 0.0, a = 0.5;
+  ivec2 per = ivec2(5, 7);
+  for (int i = 0; i < 5; i++) {
+    float n = 1.0 - abs(tnoise(q * vec2(per), per, 10 + i));
+    s += a * (n * n * n - 0.38);
+    s += 0.35 * a * tnoise(q * vec2(per) , per, 30 + i);
+    per *= 2; a *= 0.66;
+  }
+  fragColor = vec4(clamp(0.5 + 0.62 * s, 0.0, 1.0), 0.0, 0.0, 1.0);
+}
+`,o=`// 背景天空烘焙到立方体贴图：深靛蓝底色、银河与尘埃带、暗星、几处远星系。
+// 只在启动时画一次，所以可以用很多层噪声；亮星不在这里，见 resolve.frag。
+uniform int u_face;
+uniform vec3 u_galN;        // 银河面法线
+uniform vec3 u_galC;        // 银心方向
+uniform vec3 u_gx[5];       // 远星系方向
+uniform sampler2D u_bbLUT;
+in vec2 v_uv;
+out vec4 fragColor;
+
+vec3 faceDir(int f, vec2 q) {
+  if (f == 0) return normalize(vec3(1.0, -q.y, -q.x));
+  if (f == 1) return normalize(vec3(-1.0, -q.y, q.x));
+  if (f == 2) return normalize(vec3(q.x, 1.0, q.y));
+  if (f == 3) return normalize(vec3(q.x, -1.0, -q.y));
+  if (f == 4) return normalize(vec3(q.x, -q.y, 1.0));
+  return normalize(vec3(-q.x, -q.y, -1.0));
+}
+vec3 bb(float T) { return textureLod(u_bbLUT, vec2(clamp(log(T / 1000.0) / log(40.0), 0.0, 1.0), 0.5), 0.0).rgb; }
+
+// 三维格子里的星：每格至多一颗，投影到球面，天然没有面与面之间的接缝
+vec3 stars(vec3 d, float N, float prob, float sig, int seed) {
+  vec3 p = d * N, ip = floor(p);
+  vec3 c = vec3(0.0);
+  for (int k = 0; k < 27; k++) {
+    ivec3 o = ivec3(k % 3, (k / 3) % 3, k / 9) - 1;
+    ivec3 cell = ivec3(ip) + o;
+    vec3 h = hash3(cell + seed * 257);
+    if (h.x > prob) continue;
+    vec3 h2 = hash3(cell.zxy + seed * 131 + 77);
+    vec3 s = vec3(cell) + h2;
+    float R = length(s);
+    if (abs(R - N) > 0.5) continue;                       // 只留球壳附近的，避免一颗星被数两次
+    float th2 = dot(d - s / R, d - s / R);
+    float L = pow(h.y, 9.0) * 8.0 + 0.10;
+    c += bb(mix(3200.0, 12000.0, h.z * h.z)) * L * exp(-0.5 * th2 / (sig * sig));
+  }
+  return c;
+}
+
+vec3 galaxy(vec3 d, vec3 g, vec3 up, float size, float tilt, float seed, vec3 warm, vec3 cool) {
+  float cz = dot(d, g);
+  if (cz < 0.9) return vec3(0.0);
+  vec3 gx = normalize(cross(up, g)), gy = cross(g, gx);
+  vec2 q = vec2(dot(d, gx), dot(d, gy)) / (cz * size);
+  vec2 e = vec2(q.x, q.y * tilt);
+  float r = length(e);
+  if (r > 6.0) return vec3(0.0);
+  float ang = atan(e.y, e.x);
+  float arm = 0.5 + 0.5 * cos(2.0 * ang - 5.0 * log(r + 0.08) + seed);
+  float n = fbm(vec3(e * 2.4, seed), 5);
+  float disc = exp(-r * 1.15) * (0.25 + 1.2 * arm * arm) * clamp(0.9 + 1.4 * n, 0.0, 2.0);
+  float dust = smoothstep(0.1, 0.5, ridged(vec3(e * 1.7, seed + 3.0), 3) * arm);
+  float core = exp(-r * r * 18.0) * 2.4 + exp(-r * 4.5) * 0.8;
+  return cool * disc * (1.0 - 0.55 * dust) + warm * core;
+}
+
+void main() {
+  vec3 d = faceDir(u_face, v_uv * 2.0 - 1.0);
+  float b = dot(d, u_galN);                               // sin(银纬)
+  float lon = dot(d, u_galC);
+  float bulge = smoothstep(-0.2, 1.0, lon);
+
+  // 低频起伏让银河边缘参差不齐
+  vec3 wq = d * 2.3;
+  vec3 wv = vec3(fbm(wq, 4), fbm(wq + 13.7, 4), fbm(wq + 29.1, 4));
+  float bb1 = b + 0.10 * wv.x;
+  float width = mix(0.10, 0.20, bulge * bulge);
+  float band = exp(-bb1 * bb1 / (2.0 * width * width));
+  float wide = exp(-b * b / 0.16);
+  float cloud = clamp(0.50 + 1.7 * fbm(d * 6.0 + wv * 1.4, 7), 0.0, 2.2);
+  cloud *= cloud;
+
+  // 尘埃带：贴着银道面的暗丝，向两侧伸出枝杈
+  float dn = ridged(d * vec3(3.4) + wv * 1.1 + 4.0, 6);
+  float dn2 = fbm(d * 11.0 + wv * 2.0 + 9.0, 6);
+  float lane = exp(-pow((bb1 + 0.018) / (width * 0.55), 2.0));
+  float dust = clamp(smoothstep(0.30, 0.78, dn + 0.35 * dn2) * (0.35 + 0.95 * lane), 0.0, 1.0) * smoothstep(0.02, 0.35, band);
+  float trans = exp(-3.4 * dust);
+
+  vec3 col = vec3(0.0011, 0.0018, 0.0048);                                      // 深靛蓝底
+  col += vec3(0.0010, 0.0021, 0.0062) * clamp(0.5 + 1.6 * fbm(d * 1.6 + 5.0, 5), 0.0, 1.6);   // 大片淡蓝起伏
+  vec3 star = mix(vec3(0.24, 0.42, 1.0), vec3(1.0, 0.74, 0.50), 0.02 + 0.50 * pow(bulge, 4.0));
+  col += star * band * cloud * mix(0.066, 0.125, bulge * bulge * bulge) * trans;
+  col += vec3(0.30, 0.40, 0.85) * wide * 0.006 * (0.6 + 0.6 * wv.y);
+  // 零星的电离氢区，非常克制
+  float h2 = smoothstep(0.42, 0.75, fbm(d * 8.0 + 31.0, 5) + 0.25 * band) * band;
+  col += vec3(0.85, 0.22, 0.32) * h2 * 0.005 * trans;
+
+  // 暗星：密度跟着银河走
+  float dm = (0.35 + 1.4 * band * cloud) * mix(1.0, trans, 0.85);
+  col += stars(d, 330.0, clamp(0.10 * dm, 0.0, 0.5), 0.00046, 1) * 0.16;
+  col += stars(d, 150.0, clamp(0.09 * dm, 0.0, 0.5), 0.00048, 2) * 0.42;
+  col += stars(d, 61.0, 0.07 * (0.6 + 0.5 * band), 0.00052, 3) * 1.2;
+
+  col += galaxy(d, u_gx[0], vec3(0.2, 0.1, 1.0), 0.030, 1.9, 0.3, vec3(1.0, 0.78, 0.52), vec3(0.42, 0.56, 1.0)) * 0.75;
+  col += galaxy(d, u_gx[1], vec3(0.7, 0.2, 0.6), 0.012, 3.2, 2.1, vec3(1.0, 0.74, 0.50), vec3(0.50, 0.60, 1.0)) * 0.55;
+  col += galaxy(d, u_gx[2], vec3(-0.5, 0.6, 0.3), 0.010, 1.3, 4.4, vec3(1.0, 0.80, 0.60), vec3(0.45, 0.62, 1.0)) * 0.55;
+  col += galaxy(d, u_gx[3], vec3(0.1, 0.9, 0.3), 0.016, 2.6, 5.2, vec3(1.0, 0.70, 0.46), vec3(0.60, 0.62, 0.95)) * 0.50;
+  col += galaxy(d, u_gx[4], vec3(0.9, -0.2, 0.4), 0.008, 1.6, 1.2, vec3(1.0, 0.76, 0.55), vec3(0.45, 0.58, 1.0)) * 0.60;
+  fragColor = vec4(max(col, 0.0), 1.0);
+}
+`,s=`// =====================================================================
+//  克尔时空逐像素光线追踪（公式与 src/kerr.js 逐式对应，说明见那里）
+//  输出 0：盘的辐射 rgb + 天空的权重（透过率 × 是否逃逸）
+//  输出 1：天球上的出射方向 xyz（零向量 = 没有逃逸） + 纯黑洞阴影的比例
+// =====================================================================
+layout(location = 0) out vec4 outDisk;
+layout(location = 1) out vec4 outDir;
+
+uniform vec4  u_view;        // 本视口在目标中的原点 xy 与尺寸 zw（像素）
+uniform vec2  u_jitter;      // 亚像素抖动（像素）
+uniform vec4  u_proj;        // ndc → 视线：xy 比例，zw 偏移
+uniform vec3  u_camX;        // 相机位置（KS 笛卡尔）
+uniform vec4  u_pU, u_pR, u_pT, u_pF;   // 相机标架的协变分量：u、右、上、前
+uniform float u_camR;
+uniform float u_ph;          // 同向圆光子轨道半径
+uniform float u_capture;     // 捕获余量
+uniform float u_h;           // 步长系数
+uniform int   u_maxSteps;
+uniform int   u_sub;         // 每步在盘内的最大采样数
+uniform int   u_ringSS;      // 临界曲线附近的超采样数
+uniform float u_rEsc;
+uniform float u_noise;       // 每帧变化的抖动相位
+uniform int   u_flags;       // 1 盘  2 调试 g  4 调试临界区
+
+uniform mediump sampler2DArray u_disk;
+uniform sampler2D u_bbLUT;
+uniform sampler2D u_detail;
+uniform vec2  u_lnr;         // 切片的 ln r 范围
+uniform vec4  u_slice;       // Δt、可用切片序号下限、上限、层数
+uniform float u_time;
+uniform float u_rin, u_rout;
+uniform float u_thick;       // 半厚 / 半径
+uniform float u_bright, u_temp, u_doppler, u_opacity, u_gamma;
+uniform float u_texel;       // 切片一个像素对应的 Δ(ln r)
+
+struct Ray { vec3 x; vec3 p; };
+
+// 哈密顿方程右端；返回 dt/dλ，并带出 r 与 w
+float rhs(vec3 x, vec3 p, float E, out vec3 dx, out vec3 dp, out float r, out float w) {
+  float a = u_a, a2 = a * a;
+  float R2 = dot(x, x) - a2;
+  float r2 = 0.5 * (R2 + sqrt(R2 * R2 + 4.0 * a2 * x.z * x.z));
+  r = sqrt(r2);
+  float A = 1.0 / (r2 + a2), D = 1.0 / (r2 * r2 + a2 * x.z * x.z), ir = 1.0 / r;
+  float H = r2 * r * D;
+  vec3 l = vec3((r * x.x + a * x.y) * A, (r * x.y - a * x.x) * A, x.z * ir);
+  w = E + dot(l, p);
+  vec3 gr = vec3(H * x.xy, r * x.z * (r2 + a2) * D);
+  float S = dot(x.xy, p.xy), N = r * S - a * (x.x * p.y - x.y * p.x);
+  float s = S * A - 2.0 * r * N * A * A - x.z * p.z * ir * ir;
+  vec3 e = vec3((r * p.x - a * p.y) * A, (r * p.y + a * p.x) * A, p.z * ir);
+  float h = 3.0 * r2 * D - 4.0 * r2 * r2 * r2 * D * D;
+  float hz = -2.0 * a2 * x.z * r2 * r * D * D;
+  float k1 = w * w, k2 = 2.0 * H * w;
+  dx = p - k2 * l;
+  dp = (k1 * h + k2 * s) * gr + k2 * e;
+  dp.z += k1 * hz;
+  return E + k2;
+}
+
+vec3 bbColor(float T, out float Y) {
+  vec4 c = textureLod(u_bbLUT, vec2(clamp(log(T / 1000.0) / log(40.0), 0.0, 1.0), 0.5), 0.0);
+  Y = c.a * smoothstep(600.0, 1300.0, T);
+  return c.rgb;
+}
+
+float sliceHalfHeight(float r) { return u_thick * r * pow(r / 10.0, 0.10); }
+
+// 在切片中的查找坐标：发光时刻前后两片，各自沿气体流线转到该时刻
+struct Look { float r, lr, om, zeta, f, low; vec3 c0, c1; };
+
+Look locate(vec3 x, float ts) {
+  Look k;
+  float a = u_a, R2 = dot(x, x) - a * a;
+  k.r = sqrt(0.5 * (R2 + sqrt(R2 * R2 + 4.0 * a * a * x.z * x.z)));
+  k.zeta = x.z / sliceHalfHeight(k.r);
+  k.lr = log(k.r);
+  k.om = gasOmega(k.r);
+  float v = (k.lr - u_lnr.x) / (u_lnr.y - u_lnr.x);
+  float phi = (atan(x.y, x.x) - atan(a, k.r)) / TAU;
+  float n = clamp(floor(ts / u_slice.x), u_slice.y, u_slice.z - 1.0);
+  k.f = clamp(ts / u_slice.x - n, 0.0, 1.0);
+  float d0 = k.om * (ts - n * u_slice.x) / TAU, d1 = d0 - k.om * u_slice.x / TAU;
+  // 不同高度看到略微错开的图样，形成层次和视差
+  float tw = k.zeta * 0.004, tr = k.zeta * 0.006;
+  k.c0 = vec3(phi - d0 + tw, v + tr, mod(n, u_slice.w));
+  k.c1 = vec3(phi - d1 + tw, v + tr, mod(n + 1.0, u_slice.w));
+  k.low = mix(textureLod(u_disk, k.c0, 5.0).r, textureLod(u_disk, k.c1, 5.0).r, k.f);
+  return k;
+}
+// 到表面的归一化高度：< 1 在盘内。低频密度决定当地厚度，所以表面有起伏
+// 盘的外缘参差不齐：低频密度高的地方伸得远，低的地方早早断开
+float outerEdge(Look k) {
+  float q = (k.r - u_rin) / (u_rout - u_rin);
+  float e = 1.0 - smoothstep(0.40, 1.0, q + 0.58 * (0.40 - k.low));
+  return e * e * (1.0 - smoothstep(0.62, 0.95, q));
+}
+float surfaceZ(Look k) { return abs(k.zeta) / ((0.35 + 1.75 * k.low) * (0.12 + 0.88 * sqrt(outerEdge(k)))); }
+
+// 盘的一次体积采样：返回 (密度, 热斑, 气体测得的频率, 覆盖度)
+vec4 diskSample(vec3 x, Look k, float zz, float E, float L, float lod) {
+  float r = k.r, f = k.f, lr = k.lr, zeta = k.zeta, om = k.om, low = k.low;
+  vec3 c0 = k.c0, c1 = k.c1;
+  vec2 q = mix(textureLod(u_disk, c0, lod).rg, textureLod(u_disk, c1, lod).rg, f);
+  // 微细节：一格覆盖 φ 的 1/4 圈、ln r 的 0.09，所以细丝沿轨道方向拉得很长
+  const vec2 DS = vec2(4.0, 11.0);
+  float dl = lod + 1.7, lrv = lr + zeta * 0.004;
+  float dt0 = textureLod(u_detail, vec2(c0.x, lrv) * DS, dl).r, dt1 = textureLod(u_detail, vec2(c1.x, lrv + 0.07) * DS, dl).r;
+  float det = (mix(dt0, dt1, f) - 0.5) / sqrt(f * f + (1.0 - f) * (1.0 - f));
+  float vert = smoothstep(0.0, 0.45, 1.0 - zz * zz);
+
+  float dens = q.x * q.x * 6.0 * exp(1.7 * det);
+  // 边缘：外缘逐渐散开，内缘在 ISCO 以内按坠落稀释
+  float outer = outerEdge(k);
+  float inner = r >= u_rin ? 1.0 : max(exp(-5.0 * (u_rin - r) / max(u_rin - u_rp, 0.05)) - 0.0067, 0.0);
+  dens *= outer * inner;
+
+  // ---- 频移 g = ν_观察 / ν_气体；相机处频率已归一为 1 ----
+  float a = u_a, r2 = r * r;
+  float HH = r2 * r / (r2 * r2 + a * a * x.z * x.z);
+  vec2 l = vec2(r * x.x + a * x.y, r * x.y - a * x.x) / (r2 + a * a);
+  float nuGas;
+  if (r >= u_isco) {
+    // 圆轨道：u = u^t (∂t + Ω ∂φ)，u^t 由当地度规归一化
+    float lx = 1.0 + om * (l.y * x.x - l.x * x.y);
+    float n2 = 1.0 - om * om * dot(x.xy, x.xy) - 2.0 * HH * lx * lx;
+    nuGas = (E - om * L) / sqrt(max(n2, 1e-3));
+  } else {
+    vec3 u = plungeU(r);
+    // p_i u^i = u^r (l·p) + u^φ L；l·p 用零测条件不方便，直接由调用者给出的 p 计算
+    nuGas = 0.0;
+  }
+  return vec4(dens * vert, q.y, nuGas, vert * outer * inner);
+}
+
+vec3 hermite(float s, vec3 x, vec3 m0, vec3 xn, vec3 m1) {
+  float s2 = s * s, s3 = s2 * s;
+  return (2.0 * s3 - 3.0 * s2 + 1.0) * x + (s3 - 2.0 * s2 + s) * m0 + (3.0 * s2 - 2.0 * s3) * xn + (s3 - s2) * m1;
+}
+
+void traceRay(vec2 px, float dith, out vec3 col, out float T, out vec3 dir, out float esc, out float crit) {
+  vec2 ndc = (px - u_view.xy) / u_view.zw * 2.0 - 1.0;
+  vec3 n = normalize(vec3(ndc * u_proj.xy + u_proj.zw, 1.0));
+  vec4 P = u_pU - n.x * u_pR - n.y * u_pT - n.z * u_pF;
+  float E = -P.x, L, a = u_a;
+  vec3 x = u_camX, p = P.yzw;
+  L = x.x * p.y - x.y * p.x;
+  col = vec3(0.0); T = 1.0; dir = vec3(0.0); esc = 0.0; crit = 0.0;
+  float t = 0.0, sweep = 0.0, path = 0.0, order = -1.0;
+  bool wasIn = false, inside = false;
+  float stepL = 0.0, carry = 0.0;
+  float camInside = step(u_camR, u_rp);
+  if (camInside > 0.5 && 2.0 * u_rp * E - a * L <= 0.0) return;     // 视界以内：来自过去视界一侧，黑
+
+  vec3 v0, f0; float r0, w0;
+  float dt0 = rhs(x, p, E, v0, f0, r0, w0);
+  float pixAng = 2.0 * u_proj.y / u_view.w;
+  // 离临界曲线几个像素以内才算“临界”，需要加密采样：
+  //   被捕获的光线在光子轨道附近的径向速度满足 ṙ² ≈ 2 δb/b；逃逸的光线绕行角 ≈ 2.7 − ln(δb/b)
+  float db = clamp(2.5 * pixAng * u_camR / 5.2, 0.004, 0.2);
+  float rdT = sqrt(2.0 * db) * 1.5, rdMin = 1e3, swT = clamp(2.7 - log(db), 4.0, 6.4);
+
+  for (int i = 0; i < 1500; i++) {
+    if (i >= u_maxSteps) break;
+    float r = r0;
+    float D = r * r - 2.0 * r + a * a;
+    bool outgoing = r > u_rp && w0 * D > E * (r * r + a * a) - a * L;
+    if (outgoing && r < u_rp + u_capture) { crit = max(crit, rdT - rdMin); break; }
+    float speed = length(v0);
+    float rd = -dot(x, v0) / r;
+    if (outgoing && r < 7.0) rdMin = min(rdMin, abs(rd) / E);
+    if (r > u_rEsc && rd > 0.0) { esc = step(0.0, E);  crit = sweep - swT; break; }
+
+    float far = 1.0 + min(r * 0.05, 1.5);
+    float k = max(speed / (r * far), 0.6 * length(f0) / length(p));   // 第二项：能层里 E ≈ 0 的光线
+    if (outgoing) k += 1.8 * abs(rd) / max(r - u_rp, 1e-3);
+    float d = -u_h / k;
+
+    vec3 v1, f1, v2, f2, v3, f3; float rr, ww;
+    float t1 = rhs(x + 0.5 * d * v0, p + 0.5 * d * f0, E, v1, f1, rr, ww);
+    float t2 = rhs(x + 0.5 * d * v1, p + 0.5 * d * f1, E, v2, f2, rr, ww);
+    float t3 = rhs(x + d * v2, p + d * f2, E, v3, f3, rr, ww);
+    vec3 xn = x + d / 6.0 * (v0 + 2.0 * (v1 + v2) + v3);
+    vec3 pn = p + d / 6.0 * (f0 + 2.0 * (f1 + f2) + f3);
+    float dtS = d / 6.0 * (dt0 + 2.0 * (t1 + t2) + t3);
+    vec3 vn, fn; float rn, wn;
+    float dtn = rhs(xn, pn, E, vn, fn, rn, wn);
+    float seg = length(xn - x);
+    sweep += seg * sqrt(max(1.0 - pow(dot(xn - x, x + xn) / (seg * length(x + xn) + 1e-9), 2.0), 0.0)) / max(0.5 * length(x + xn), 1e-3);
+
+    // ---- 这一步与盘的薄层相交的部分 ----
+    float rlo = min(r, rn), rhi = max(r, rn);
+    if ((u_flags & 1) != 0 && rlo < u_rout && rhi > u_rp) {
+      float zm = 2.0 * sliceHalfHeight(min(rhi, u_rout));
+      float za = x.z, zb = xn.z, dz = zb - za;
+      float s0 = 0.0, s1 = 1.0;
+      if (abs(dz) > 1e-5) {
+        float q0 = (-zm - za) / dz, q1 = (zm - za) / dz;
+        s0 = max(min(q0, q1), 0.0); s1 = min(max(q0, q1), 1.0);
+      } else if (abs(za) > zm) s1 = -1.0;
+      bool isIn = s1 > s0;
+      if (isIn && !wasIn) order += 1.0;             // 第几次穿过盘：0 = 直接像，1 = 次级像，2 起是光子环
+      wasIn = isIn;
+      if (!isIn) inside = false;
+      float tBase = u_time + u_camR + t;
+      if (isIn) {
+        // 盘外用粗步寻找表面，进入表面时二分定位，再从表面起用逐渐变大的步长积分。
+        // 光球很薄，这样既不漏采样，也没有步进抖动造成的网纹。
+        float hh = sliceHalfHeight(clamp(0.5 * (r + rn), u_rp, u_rout));
+        float coarse = 0.55 * hh, len = seg * (s1 - s0);
+        coarse = max(coarse, len / float(u_sub));
+        vec3 m0 = v0 * d, m1 = vn * d;
+        float l = inside ? carry : coarse * dith, last = 0.0;
+        for (int j = 0; j < 40; j++) {
+          if (j >= 2 * u_sub + 1) break;
+          if (l > len) {
+            // 每一段的终点也要测一次，否则恰好落在两步之间的表面会晚一步才发现，盘上就出现细斜线
+            if (inside || last >= len) break;
+            l = len;
+          }
+          vec3 q = hermite(mix(s0, s1, l / len), x, m0, xn, m1);
+          float s = mix(s0, s1, l / len);
+          Look k = locate(q, tBase + dtS * s);
+          float zz = surfaceZ(k);
+          bool valid = zz < 1.0 && k.r < u_rout && k.r > u_rp;
+          if (!inside) {
+            if (!valid) { last = l; l += coarse; continue; }
+            float lo = last, hi = l;
+            for (int b = 0; b < 5; b++) {
+              float m = 0.5 * (lo + hi), sm = mix(s0, s1, m / len);
+              if (surfaceZ(locate(hermite(sm, x, m0, xn, m1), tBase + dtS * sm)) < 1.0) hi = m; else lo = m;
+            }
+            inside = true;
+            stepL = 0.10 * hh;
+            l = hi + stepL * 0.5;
+            continue;
+          }
+          if (!valid) { inside = false; last = l; l += coarse; continue; }
+          float rq = k.r, ds = stepL;
+          l += stepL;
+          stepL = min(stepL * 1.5, coarse);
+          float dist = path + seg * s;
+          float lod = log2(max(pixAng * dist / (rq * u_texel), 1.0)) * 0.9 - 0.5 + 1.2 * order * order;
+          vec4 g4 = diskSample(q, k, zz, E, L, lod);
+          if (g4.w <= 1e-4) continue;
+          float nu = g4.z;
+          if (rq < u_isco) {
+            vec3 u = plungeU(rq);
+            vec3 pq = mix(p, pn, s);
+            vec3 lq = vec3((rq * q.x + a * q.y) / (rq * rq + a * a), (rq * q.y - a * q.x) / (rq * rq + a * a), q.z / rq);
+            nu = E * u.x - u.y * dot(lq, pq) - u.z * L;
+          }
+          float gs = clamp(1.0 / max(nu, 1e-3), 0.02, 8.0);
+          float ge = pow(gs, u_doppler);
+
+          // ---- 温度剖面：内侧最热，向外按幂律下降 ----
+          float xr = u_rin / max(rq, u_rin);
+          // 吸积率相同时，自旋越小内缘越远、引力能释放得越少，盘就越冷
+          float prof = pow(xr, 0.92) * pow(2.3209 / u_rin, 0.55) * pow(max(1.0 - 0.72 * sqrt(xr), 0.0), 0.25) * 1.375 + 0.035;
+          float dens = g4.x, heat = g4.y;
+          float Tem = u_temp * prof * (0.90 + 0.10 * min(dens, 2.0) + 0.22 * heat);
+          float Y; vec3 c = bbColor(ge * Tem, Y);
+          float em = pow(Y, u_gamma) * (0.045 + 0.75 * dens * sqrt(dens) + 3.0 * heat);
+          // 调色：较冷的气体向深红偏一点（黑体本色在低亮度下会显得发棕）
+          c = pow(max(c, 0.0), vec3(1.0, 1.0, 1.0) + vec3(0.0, 0.62, 0.80) * smoothstep(4800.0, 1700.0, ge * Tem));
+          // 外盘逐渐稀薄，边缘成为透出星光的深红残丝
+          float tau = u_opacity * mix(1.0, 0.22, smoothstep(0.25, 0.85, (rq - u_rin) / (u_rout - u_rin))) * (dens + 0.6 * heat + 0.16 * g4.w) * ds / sliceHalfHeight(rq);
+          float ex = exp(-tau);
+          if ((u_flags & 2) != 0) { c = vec3(max(gs - 1.0, 0.0), 0.1, max(1.0 - gs, 0.0)) * 2.0; em = 1.0; }
+          col += T * c * em * u_bright * (1.0 - ex);
+          T *= ex;
+          if (T < 0.003) break;
+        }
+        carry = inside ? max(l - len, 0.0) : 0.0;                     // 跨段时接着原来的位置走，不重新起步
+        if (T < 0.003) { T = 0.0; crit = max(crit, sweep - 4.0); break; }
+      }
+    }
+    t += dtS; path += seg;
+    x = xn; p = pn; v0 = vn; f0 = fn; r0 = rn; w0 = wn; dt0 = dtn;
+  }
+  if (esc > 0.5) {
+    // 剩余偏折用弱场解析式补上：Δα = (2M/b)(1 − r̂·v̂)，指向黑洞
+    vec3 dv = normalize(-v0);
+    vec3 eb = x - dot(x, dv) * dv;
+    float bl = length(eb);
+    dir = normalize(dv - (2.0 / bl) * (1.0 - dot(normalize(x), dv)) * (eb / bl));
+  }
+}
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+void main() {
+  vec2 px = gl_FragCoord.xy + u_jitter;
+  float dith = fract(hash12(gl_FragCoord.xy) + u_noise);
+  vec3 col, dir; float T, esc, crit;
+  traceRay(px, dith, col, T, dir, esc, crit);
+
+  float sky = T * esc, hole = T * (1.0 - esc);
+
+  // 光子环：绕行角度很大的光线，相邻像素差异巨大。在这里（且只在这里）加密采样。
+  if (crit > 0.0 && u_ringSS > 1) {
+    for (int s = 1; s < u_ringSS; s++) {
+      vec2 o = fract(vec2(0.5) + float(s) * vec2(0.7548776662466927, 0.5698402909980532)) - 0.5;
+      vec3 c2, d2; float T2, e2, k2;
+      traceRay(px + o, fract(dith + float(s) * 0.618034), c2, T2, d2, e2, k2);
+      col += c2; sky += T2 * e2; hole += T2 * (1.0 - e2);
+      if (esc < 0.5 && e2 > 0.5) { dir = d2; esc = 1.0; }
+    }
+    float w = 1.0 / float(u_ringSS);
+    col *= w; sky *= w; hole *= w;
+  }
+  if ((u_flags & 4) != 0 && crit > 0.0) col += vec3(0.0, 0.6, 0.2);
+  outDisk = vec4(min(col, vec3(200.0)), sky);
+  outDir = vec4(dir, hole);
+}
+`,c=`// =====================================================================
+//  天空着色 + 时间累积（在输出分辨率上进行）
+//
+//  光线追踪可以用较低的内部分辨率；天空方向是平滑场，插值到输出分辨率后再查星空，
+//  所以星星始终是全分辨率锐利的。相邻像素方向之差给出透镜映射的雅可比矩阵，
+//  星点按这个矩阵做各向异性滤波（EWA）：在爱因斯坦环附近自然拉成平滑的弧，
+//  在强去放大区则平滑地退化为平均亮度，不闪烁。
+// =====================================================================
+uniform sampler2D u_disk;     // trace 输出 0
+uniform sampler2D u_dir;      // trace 输出 1
+uniform sampler2D u_hist;
+uniform samplerCube u_sky;
+uniform sampler2D u_bbLUT;
+uniform vec4 u_view;          // 本视口在输出中的 xy 原点、zw 尺寸
+uniform vec4 u_viewIn;        // 本视口在内部目标中的 xy 原点、zw 尺寸
+uniform vec2 u_jitter;
+uniform vec4 u_proj;
+uniform vec4 u_pU, u_pR, u_pT, u_pF;
+uniform float u_stars, u_doppler, u_gamma;
+uniform float u_maxW;         // 历史权重上限
+uniform int  u_reset;
+uniform int  u_clip;          // 1 = 用邻域约束历史，防拖影
+out vec4 fragColor;
+
+vec3 starField(vec3 d, vec3 jx, vec3 jy, float N, float prob, float sig, int seed) {
+  // 切平面里的协方差 C = σ² I + σp² J Jᵀ
+  vec3 e1 = normalize(cross(d, abs(d.z) < 0.9 ? vec3(0, 0, 1) : vec3(1, 0, 0))), e2 = cross(d, e1);
+  vec2 a = vec2(dot(jx, e1), dot(jx, e2)) * 0.55, b = vec2(dot(jy, e1), dot(jy, e2)) * 0.55;
+  float cxx = sig * sig + a.x * a.x + b.x * b.x;
+  float cyy = sig * sig + a.y * a.y + b.y * b.y;
+  float cxy = a.x * a.y + b.x * b.y;
+  float det = cxx * cyy - cxy * cxy;
+  float big = sqrt(0.5 * (cxx + cyy + sqrt(max((cxx - cyy) * (cxx - cyy) + 4.0 * cxy * cxy, 0.0))));
+  float fade = 1.0 - smoothstep(0.10, 0.20, big * N);     // 滤波核超过格子能覆盖的范围时淡出
+  if (fade <= 0.0) return vec3(0.0);
+  vec3 p = d * N, ip = floor(p - 0.5);
+  vec3 c = vec3(0.0);
+  for (int k = 0; k < 8; k++) {
+    ivec3 cell = ivec3(ip) + ivec3(k & 1, (k >> 1) & 1, (k >> 2) & 1);
+    vec3 h = hash3(cell + seed * 257);
+    if (h.x > prob) continue;
+    vec3 h2 = hash3(cell.zxy + seed * 131 + 77);
+    vec3 s = vec3(cell) + 0.12 + 0.76 * h2;
+    float R = length(s);
+    if (abs(R - N) > 0.5) continue;
+    vec3 q = s / R - d;
+    vec2 u = vec2(dot(q, e1), dot(q, e2));
+    float e = (cyy * u.x * u.x - 2.0 * cxy * u.x * u.y + cxx * u.y * u.y) / det;
+    if (e > 24.0) continue;
+    float L = 0.05 + 1.6 * pow(h.y, 9.0) + 14.0 * pow(h.y, 70.0);
+    vec3 col = textureLod(u_bbLUT, vec2(clamp(log(mix(2.9, 14.0, h.z * h.z)) / log(40.0), 0.0, 1.0), 0.5), 0.0).rgb;
+    c += col * L * exp(-0.5 * e);
+  }
+  return c * fade * sig * sig / sqrt(det);
+}
+
+vec4 dirAt(ivec2 p) {
+  ivec2 lo = ivec2(u_viewIn.xy), hi = lo + ivec2(u_viewIn.zw) - 1;
+  return texelFetch(u_dir, clamp(p, lo, hi), 0);
+}
+vec4 diskAt(ivec2 p) {
+  ivec2 lo = ivec2(u_viewIn.xy), hi = lo + ivec2(u_viewIn.zw) - 1;
+  return texelFetch(u_disk, clamp(p, lo, hi), 0);
+}
+float lum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+vec3 comp(vec3 c) { return c / (1.0 + lum(c)); }
+vec3 uncomp(vec3 c) { return c / max(1.0 - lum(c), 1e-3); }
+
+vec4 cubicW(float t) {
+  float t2 = t * t, t3 = t2 * t;
+  return vec4(-0.5 * t3 + t2 - 0.5 * t, 1.5 * t3 - 2.5 * t2 + 1.0, -1.5 * t3 + 2.0 * t2 + 0.5 * t, 0.5 * t3 - 0.5 * t2);
+}
+
+void main() {
+  vec2 px = gl_FragCoord.xy;
+  vec2 rel = (px - u_view.xy) / u_view.zw;
+  vec2 scale = u_viewIn.zw / u_view.zw;
+  vec2 q = u_viewIn.xy + rel * u_viewIn.zw - u_jitter - 0.5;   // 以采样点为格点的坐标
+  ivec2 i0 = ivec2(floor(q));
+  vec2 f = q - floor(q);
+
+  // ---- 天空方向与雅可比 ----
+  vec4 d00 = dirAt(i0), d10 = dirAt(i0 + ivec2(1, 0)), d01 = dirAt(i0 + ivec2(0, 1)), d11 = dirAt(i0 + ivec2(1, 1));
+  float v00 = dot(d00.xyz, d00.xyz), v10 = dot(d10.xyz, d10.xyz), v01 = dot(d01.xyz, d01.xyz), v11 = dot(d11.xyz, d11.xyz);
+  vec4 wb = vec4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
+  vec4 ok = step(0.5, vec4(v00, v10, v01, v11));
+  float nok = dot(ok, vec4(1.0));
+  float hole = dot(wb, vec4(d00.w, d10.w, d01.w, d11.w));
+  vec3 sky = vec3(0.0);
+  if (nok > 0.5) {
+    vec3 dir, jx, jy;
+    if (nok > 3.5) {
+      jx = mix(d10.xyz - d00.xyz, d11.xyz - d01.xyz, f.y);
+      jy = mix(d01.xyz - d00.xyz, d11.xyz - d10.xyz, f.x);
+      dir = d00.xyz * wb.x + d10.xyz * wb.y + d01.xyz * wb.z + d11.xyz * wb.w;
+    } else {
+      vec4 w = ok * (wb + 1e-3);
+      dir = d00.xyz * w.x + d10.xyz * w.y + d01.xyz * w.z + d11.xyz * w.w;
+      vec3 m = dir / dot(w, vec4(1.0));
+      // 贴着阴影边缘：方向变化极快，用较大的各向同性足迹
+      float e = max(max(length(d00.xyz - m) * ok.x, length(d10.xyz - m) * ok.y), max(length(d01.xyz - m) * ok.z, length(d11.xyz - m) * ok.w));
+      e = max(e, 0.02);
+      vec3 t1 = normalize(cross(normalize(m), vec3(0.31, 0.52, 0.79)));
+      jx = t1 * e; jy = cross(normalize(m), t1) * e;
+    }
+    float ln = length(dir);
+    dir /= max(ln, 1e-4);
+    jx *= scale.x; jy *= scale.y;
+    float spread = max(length(jx), length(jy));
+    if (spread > 0.35) { float c = 0.35 / spread; jx *= c; jy *= c; }
+
+    sky = textureGrad(u_sky, dir, jx, jy).rgb;
+    sky += starField(dir, jx, jy, 46.0, 0.16, 3.2e-4, 21) * 1.5;
+    sky += starField(dir, jx, jy, 17.0, 0.13, 4.0e-4, 22) * 4.0;
+
+    // 观察者的频移：星光 ν_观察/ν_发出 = 1/E，黑体谱整体平移
+    vec3 n = normalize(vec3((rel * 2.0 - 1.0) * u_proj.xy + u_proj.zw, 1.0));
+    float E = -(u_pU - n.x * u_pR - n.y * u_pT - n.z * u_pF).x;
+    float g = pow(clamp(1.0 / max(E, 1e-3), 0.05, 12.0), u_doppler);
+    vec4 b0 = textureLod(u_bbLUT, vec2(log(7.0) / log(40.0), 0.5), 0.0);
+    vec4 b1 = textureLod(u_bbLUT, vec2(clamp(log(7.0 * g) / log(40.0), 0.0, 1.0), 0.5), 0.0);
+    // 亮度比与盘用同一条压缩曲线 u_gamma，否则回头看时红移的星光会全部沉进黑里
+    sky *= b1.rgb / b0.rgb * pow(b1.a / b0.a, u_gamma) * u_stars * smoothstep(0.08, 0.2, g);
+  }
+
+  // ---- 盘：Catmull–Rom 重建，并按最近采样点的距离做时间上采样 ----
+  vec4 cx = cubicW(f.x), cy = cubicW(f.y);
+  vec4 bic = vec4(0.0), lo = vec4(1e9), hi = vec4(-1e9);
+  for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {
+    vec4 s = diskAt(i0 + ivec2(i - 1, j - 1));
+    s.rgb = comp(s.rgb);
+    bic += s * cx[i] * cy[j];
+    if ((i == 1 || i == 2) && (j == 1 || j == 2)) { lo = min(lo, s); hi = max(hi, s); }
+  }
+  bic = clamp(bic, lo, hi);
+  vec2 dn = (floor(q + 0.5) - q) / scale;
+  vec4 nr = diskAt(ivec2(floor(q + 0.5)));
+  nr.rgb = comp(nr.rgb);
+  float beta = exp(-2.0 * dot(dn, dn));
+  vec4 dk = mix(bic, nr, beta * 0.75);
+
+  vec3 cur = comp(uncomp(dk.rgb) + clamp(dk.a, 0.0, 1.0) * sky);
+  vec4 hist = u_reset == 1 ? vec4(0.0) : texelFetch(u_hist, ivec2(px), 0);
+  if (u_clip == 1 && hist.a > 0.0) {
+    // 邻域约束：历史颜色不允许超出当前 3×3 邻域的范围
+    vec3 mn = vec3(1e9), mx = vec3(-1e9);
+    ivec2 c = ivec2(floor(q + 0.5));
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+      vec4 s = diskAt(c + ivec2(i, j));
+      vec3 v = comp(s.rgb + s.a * sky);
+      mn = min(mn, v); mx = max(mx, v);
+    }
+    vec3 pad = 0.10 * (mx - mn) + 0.002;
+    hist.rgb = clamp(hist.rgb, mn - pad, mx + pad);
+  }
+  float w = beta + 0.03;
+  // 阴影边缘与光子环的几何不随盘转动，可以多累积几帧，细线才连续
+  float W = min(hist.a, u_maxW * (hole > 0.02 && hole < 0.98 && u_maxW > 4.0 ? 4.0 : 1.0));
+  fragColor = vec4(mix(hist.rgb, cur, w / (W + w)), W + w);
+}
+`,l=`// 泛光降采样：13 次采样的下采样滤波（Jimenez 2014）。
+// 第一级使用 Karis 平均，压制单个极亮像素造成的闪烁。
+uniform sampler2D u_src;
+uniform vec2 u_srcTexel;
+uniform int u_karis;
+in vec2 v_uv;
+out vec4 fragColor;
+
+uniform int u_packed;   // 第一级的输入是压缩过的 HDR
+float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+vec3 kw(vec3 c) { return c / (1.0 + luma(c)); }
+
+vec3 fetch(vec2 uv) {
+  vec3 c = texture(u_src, uv).rgb;
+  return u_packed == 1 ? c / max(1.0 - luma(c), 1e-3) : c;
+}
+
+void main() {
+  vec2 t = u_srcTexel;
+  vec3 a = fetch(v_uv + t * vec2(-2, 2));
+  vec3 b = fetch(v_uv + t * vec2( 0, 2));
+  vec3 c = fetch(v_uv + t * vec2( 2, 2));
+  vec3 d = fetch(v_uv + t * vec2(-2, 0));
+  vec3 e = fetch(v_uv);
+  vec3 f = fetch(v_uv + t * vec2( 2, 0));
+  vec3 g = fetch(v_uv + t * vec2(-2,-2));
+  vec3 h = fetch(v_uv + t * vec2( 0,-2));
+  vec3 i = fetch(v_uv + t * vec2( 2,-2));
+  vec3 j = fetch(v_uv + t * vec2(-1, 1));
+  vec3 k = fetch(v_uv + t * vec2( 1, 1));
+  vec3 l = fetch(v_uv + t * vec2(-1,-1));
+  vec3 m = fetch(v_uv + t * vec2( 1,-1));
+  vec3 o;
+  if (u_karis == 1) {
+    vec3 g0 = (a + b + d + e) * 0.25, g1 = (b + c + e + f) * 0.25;
+    vec3 g2 = (d + e + g + h) * 0.25, g3 = (e + f + h + i) * 0.25;
+    vec3 g4 = (j + k + l + m) * 0.25;
+    vec3 s = kw(g0) * 0.125 + kw(g1) * 0.125 + kw(g2) * 0.125 + kw(g3) * 0.125 + kw(g4) * 0.5;
+    o = s / max(1.0 - luma(s), 1e-4);   // 反变换回线性 HDR
+  } else {
+    o = e * 0.125 + (a + c + g + i) * 0.03125 + (b + d + f + h) * 0.0625 + (j + k + l + m) * 0.125;
+  }
+  fragColor = vec4(max(o, 0.0), 1.0);
+}
+`,u=`// 泛光升采样：3x3 帐篷滤波，结果以加法混合叠加到上一级
+uniform sampler2D u_src;
+uniform vec2 u_srcTexel;
+uniform float u_radius;
+in vec2 v_uv;
+out vec4 fragColor;
+void main() {
+  vec2 t = u_srcTexel * u_radius;
+  vec3 s = texture(u_src, v_uv).rgb * 4.0;
+  s += (texture(u_src, v_uv + vec2(-t.x, 0)).rgb + texture(u_src, v_uv + vec2(t.x, 0)).rgb
+      + texture(u_src, v_uv + vec2(0, -t.y)).rgb + texture(u_src, v_uv + vec2(0, t.y)).rgb) * 2.0;
+  s += texture(u_src, v_uv + vec2(-t.x, -t.y)).rgb + texture(u_src, v_uv + vec2(t.x, -t.y)).rgb
+     + texture(u_src, v_uv + vec2(-t.x, t.y)).rgb + texture(u_src, v_uv + vec2(t.x, t.y)).rgb;
+  fragColor = vec4(s / 16.0, 1.0);
+}
+`,d=`// 合成：HDR 场景 + 泛光 → 曝光 → 色调映射 → 暗角 → 抖动
+uniform sampler2D u_scene;    // 压缩过的线性 HDR：c/(1+Y)
+uniform sampler2D u_bloom;
+uniform sampler2D u_dir;      // w = 阴影比例
+uniform vec2 u_dirScale;      // 输出 uv → 内部目标 uv
+uniform float u_bloomStrength;
+uniform float u_exposure;
+uniform float u_fade;
+uniform vec2 u_resolution;
+in vec2 v_uv;
+out vec4 fragColor;
+
+float lum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+
+// 色调曲线：暗部留一点趾部让缝隙沉下去，高光平缓地滚到白
+vec3 curve(vec3 x) {
+  x = max(x, 0.0);
+  return (x * (2.35 * x + 0.055)) / (x * (2.30 * x + 0.62) + 0.115);
+}
+vec3 tonemap(vec3 c) {
+  // 逐通道曲线会让高光褪向白色，保亮度曲线会保住颜色；两者折中
+  vec3 a = curve(c);
+  float l = lum(c);
+  vec3 b = c * (curve(vec3(l)).x / max(l, 1e-6));
+  float over = max(max(b.r, b.g), b.b);
+  b = mix(b, vec3(lum(b)), smoothstep(0.75, 1.9, over));
+  return clamp(mix(a, b, 0.42), 0.0, 1.0);
+}
+vec3 toSRGB(vec3 c) { return mix(12.92 * c, 1.055 * pow(max(c, 1e-6), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+void main() {
+  vec3 c = texture(u_scene, v_uv).rgb;
+  c = c / max(1.0 - lum(c), 1e-3);
+  // 阴影必须是干净的黑：泛光模拟镜头散射，但不允许漫进阴影内部
+  vec2 t = 1.5 / vec2(textureSize(u_dir, 0));
+  vec2 duv = v_uv * u_dirScale;
+  float hole = 0.25 * (texture(u_dir, duv + t * vec2(1, 1)).w + texture(u_dir, duv + t * vec2(-1, 1)).w
+                     + texture(u_dir, duv + t * vec2(1, -1)).w + texture(u_dir, duv + t * vec2(-1, -1)).w);
+  c += texture(u_bloom, v_uv).rgb * u_bloomStrength * (1.0 - 0.985 * smoothstep(0.0, 1.0, hole));
+  c *= u_exposure;
+  vec2 q = v_uv - 0.5;
+  q.x *= u_resolution.x / u_resolution.y;
+  c *= mix(1.0, 0.62, smoothstep(0.35, 1.15, length(q)));
+  c = toSRGB(tonemap(c)) * u_fade;
+  c += (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
+  fragColor = vec4(c, 1.0);
+}
+`,f=1e3,p=4e4;function m(e,t,n,r){let i=(e-t)/(e<t?n:r);return Math.exp(-.5*i*i)}function h(e){return 1.056*m(e,599.8,37.9,31)+.362*m(e,442,16,26.7)-.065*m(e,501.1,20.4,26.2)}function g(e){return .821*m(e,568.8,46.9,40.5)+.286*m(e,530.9,16.3,31.1)}function ee(e){return 1.217*m(e,437,11.8,36)+.681*m(e,459,26,13.8)}function te(e,t){let n=e*1e-9,r=662607015e-42,i=299792458;return 2*r*i*i/n**5/(Math.exp(r*i/(n*1380649e-29*t))-1)}function ne(e){let t=0,n=0,r=0;for(let i=380;i<=780;i+=2){let a=te(i,e);t+=a*h(i),n+=a*g(i),r+=a*ee(i)}return[t,n,r]}function _(e){return ne(e)[1]}function re(e){let[t,n,r]=ne(e);t/=n,r/=n,n=1;let i=3.2406*t-1.5372*n-.4986*r,a=-.9689*t+1.8758*n+.0415*r,o=.0557*t-.204*n+1.057*r;i=Math.max(i,0),a=Math.max(a,0),o=Math.max(o,0);let s=.2126*i+.7152*a+.0722*o;return[i/s,a/s,o/s]}function ie(e=256){let t=new Float32Array(e*4),n=_(6500);for(let r=0;r<e;r++){let i=r/(e-1),a=f*(p/f)**+i,[o,s,c]=re(a);t[r*4]=o,t[r*4+1]=s,t[r*4+2]=c,t[r*4+3]=_(a)/n}return t}var v=e=>1+Math.sqrt(1-e*e),ae=e=>1-Math.sqrt(1-e*e);function y(e,t=!0){let n=1+Math.cbrt(1-e*e)*(Math.cbrt(1+e)+Math.cbrt(1-e)),r=Math.sqrt(3*e*e+n*n),i=Math.sqrt((3-n)*(3+n+2*r));return 3+r+(t?-i:i)}function oe(e,t=!0){return 2*(1+Math.cos(2/3*Math.acos(t?-e:e)))}function b(e,t){let n=Math.sqrt(1-3/e+2*t/e**1.5);return{E:(1-2/e+t/e**1.5)/n,L:Math.sqrt(e)*(1-2*t/e**1.5+t*t/(e*e))/n}}function x(e,t){let n=function(e,t){let n=e[0]*e[0]+e[1]*e[1]+e[2]*e[2]-t*t;return Math.sqrt(.5*(n+Math.sqrt(n*n+4*t*t*e[2]*e[2])))}(e,t),r=n*n,i=r+t*t;return{r:n,H:r*n/(r*r+t*t*e[2]*e[2]),l:[(n*e[0]+t*e[1])/i,(n*e[1]-t*e[0])/i,e[2]/n]}}function S(e,t,n,r){let i=Math.sin(t),a=Math.cos(n),o=Math.sin(n);return[i*(e*a-r*o),i*(e*o+r*a),e*Math.cos(t)]}function C(e,t){let n=e[0]+t.l[0]*e[1]+t.l[1]*e[2]+t.l[2]*e[3],r=2*t.H*n;return[-e[0]+r,e[1]+r*t.l[0],e[2]+r*t.l[1],e[3]+r*t.l[2]]}var w=(e,t)=>e[0]*t[0]+e[1]*t[1]+e[2]*t[2]+e[3]*t[3];function T(e,t){let n=1-2*x(e,t).H;if(n<=0)throw Error(`能层以内不存在静止观察者`);return[1/Math.sqrt(n),0,0,0]}function se(e,t,n,r){let i=Math.sin(t)**2,a=e*e+r*r*Math.cos(t)**2,o=e*e+r*r,s=Math.sqrt(2*e*o),c=o/(o+s),l=(-r*r*i+o+2*e*c)/a,u=-s/a,d=(-r+r*c)/a,f=S(e,t,n,r),p=x(f,r).l;return{x:f,u:[l,u*p[0]-d*f[1],u*p[1]+d*f[0],u*p[2]],ut:l,ur:u,uphi:d}}function ce(e,t,n,r,i){let a=x(e,n),o=[t],s=[-1],c=e=>{let t=[0,e[0],e[1],e[2]];for(let e=0;e<2;e++)for(let e=0;e<o.length;e++){let n=w(C(o[e],a),t)*s[e];t=t.map((t,r)=>t-n*o[e][r])}let n=Math.sqrt(w(C(t,a),t));return t=t.map(e=>e/n),o.push(t),s.push(1),t};return{u:t,fwd:c(r),up:c(i),right:c(le(r,i)),g:a}}var le=(e,t)=>[e[1]*t[2]-e[2]*t[1],e[2]*t[0]-e[0]*t[2],e[0]*t[1]-e[1]*t[0]],ue=e=>1-.5*Math.min(Math.max((e-.9)/.09,0),1),de=e=>Math.min(.08,.5*(oe(e)-v(e))),E=`#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+precision highp sampler2DArray;
+precision highp samplerCube;
+const float PI = 3.14159265358979;
+const float TAU = 6.28318530717959;
+`,et=7,tt=2048,nt=12,D=11,rt=78,O={galN:null,galC:null,galaxies:null};function it(e,t){let n=1,r=0;for(;e>0;)n/=t,r+=e%t*n,e=Math.floor(e/t);return r}var at=class{constructor(e){this.canvas=e;let t=e.getContext(`webgl2`,{antialias:!1,alpha:!1,depth:!1,stencil:!1,preserveDrawingBuffer:!1,powerPreference:`high-performance`});if(!t)throw Error(`这个浏览器不支持 WebGL2。请使用新版 Chrome 或 Edge。`);this.gl=t,this.init()}init(){let f=this.gl;if(!f.getExtension(`EXT_color_buffer_float`))throw Error(`当前显卡不支持浮点渲染目标（EXT_color_buffer_float）。`);f.getExtension(`OES_texture_float_linear`),this.aniso=f.getExtension(`EXT_texture_filter_anisotropic`),this.timer=f.getExtension(`EXT_disjoint_timer_query_webgl2`),this.queries=[],this.gpuMs=0;let p=f.getExtension(`WEBGL_debug_renderer_info`);this.gpuName=p?f.getParameter(p.UNMASKED_RENDERER_WEBGL):`未知`;let m=this.compile(f.VERTEX_SHADER,e);this.prog={sky:this.program(m,E+t+o),disk:this.program(m,E+t+n+r),mip:this.program(m,E+i),detail:this.program(m,E+t+a),trace:this.program(m,E+n+s),resolve:this.program(m,E+t+c),down:this.program(m,E+l),up:this.program(m,E+u),comp:this.program(m,E+d)},this.vao=f.createVertexArray(),f.bindVertexArray(this.vao),this.lut=f.createTexture(),f.bindTexture(f.TEXTURE_2D,this.lut),f.texImage2D(f.TEXTURE_2D,0,f.RGBA16F,512,1,0,f.RGBA,f.FLOAT,ie(512)),this.params(f.TEXTURE_2D,f.LINEAR,f.LINEAR);let h=1024;this.detail=f.createTexture(),f.bindTexture(f.TEXTURE_2D,this.detail),f.texStorage2D(f.TEXTURE_2D,11,f.R8,h,h),this.params(f.TEXTURE_2D,f.LINEAR_MIPMAP_LINEAR,f.LINEAR,f.REPEAT,f.REPEAT);let g=f.createFramebuffer();f.bindFramebuffer(f.FRAMEBUFFER,g),f.framebufferTexture2D(f.FRAMEBUFFER,f.COLOR_ATTACHMENT0,f.TEXTURE_2D,this.detail,0),f.viewport(0,0,h,h),this.use(this.prog.detail,{}),this.tri(),f.deleteFramebuffer(g),f.bindTexture(f.TEXTURE_2D,this.detail),f.generateMipmap(f.TEXTURE_2D),this.live=null,this.skyTex=null,this.bakers=[],this.frameNo=0}compile(e,t){let n=this.gl,r=n.createShader(e);if(n.shaderSource(r,t),n.compileShader(r),!n.getShaderParameter(r,n.COMPILE_STATUS)&&!n.isContextLost())throw Error(`着色器编译失败：
+`+n.getShaderInfoLog(r));return r}program(e,t){let n=this.gl,r=n.createProgram();if(n.attachShader(r,e),n.attachShader(r,this.compile(n.FRAGMENT_SHADER,t)),n.linkProgram(r),!n.getProgramParameter(r,n.LINK_STATUS)&&!n.isContextLost())throw Error(`着色器链接失败：
+`+n.getProgramInfoLog(r));let i=new Map,a=n.getProgramParameter(r,n.ACTIVE_UNIFORMS)||0;for(let e=0;e<a;e++){let t=n.getActiveUniform(r,e);i.set(t.name.replace(`[0]`,``),{loc:n.getUniformLocation(r,t.name),type:t.type})}return{p:r,types:i}}use(e,t){let n=this.gl;n.useProgram(e.p);let r=0;for(let[i,{loc:a,type:o}]of e.types){let e=t[i];if(e===void 0)throw Error(`缺少 uniform：`+i);switch(o){case n.FLOAT:n.uniform1f(a,e);break;case n.INT:n.uniform1i(a,e);break;case n.FLOAT_VEC2:n.uniform2fv(a,e);break;case n.FLOAT_VEC3:n.uniform3fv(a,e);break;case n.FLOAT_VEC4:n.uniform4fv(a,e);break;default:{let t=o===n.SAMPLER_CUBE?n.TEXTURE_CUBE_MAP:o===n.SAMPLER_2D_ARRAY?n.TEXTURE_2D_ARRAY:n.TEXTURE_2D;n.activeTexture(n.TEXTURE0+r),n.bindTexture(t,e),n.uniform1i(a,r++)}}}}tri(){this.gl.drawArrays(this.gl.TRIANGLES,0,3)}params(e,t,n,r,i){let a=this.gl;a.texParameteri(e,a.TEXTURE_MIN_FILTER,t),a.texParameteri(e,a.TEXTURE_MAG_FILTER,n),a.texParameteri(e,a.TEXTURE_WRAP_S,r||a.CLAMP_TO_EDGE),a.texParameteri(e,a.TEXTURE_WRAP_T,i||a.CLAMP_TO_EDGE)}target(e,t,n,r){let i=this.gl,a=i.createFramebuffer(),o=[];for(let a of n){let n=i.createTexture();i.bindTexture(i.TEXTURE_2D,n),i.texStorage2D(i.TEXTURE_2D,1,a,e,t),this.params(i.TEXTURE_2D,r||i.LINEAR,r||i.LINEAR),o.push(n)}if(i.bindFramebuffer(i.FRAMEBUFFER,a),o.forEach((e,t)=>i.framebufferTexture2D(i.FRAMEBUFFER,i.COLOR_ATTACHMENT0+t,i.TEXTURE_2D,e,0)),i.drawBuffers(o.map((e,t)=>i.COLOR_ATTACHMENT0+t)),i.checkFramebufferStatus(i.FRAMEBUFFER)!==i.FRAMEBUFFER_COMPLETE&&!i.isContextLost())throw Error(`无法创建渲染目标（显存不足？）`);return{w:e,h:t,tex:o,fb:a}}free(e){e&&(e.tex.forEach(e=>this.gl.deleteTexture(e)),this.gl.deleteFramebuffer(e.fb))}bind(e,t,n){let r=this.gl;r.bindFramebuffer(r.FRAMEBUFFER,e?e.fb:null),r.viewport(0,0,t??e.w,n??e.h)}bakeSky(e=tt){let t=this.gl;this.skyTex&&t.deleteTexture(this.skyTex),this.skyTex=t.createTexture(),t.bindTexture(t.TEXTURE_CUBE_MAP,this.skyTex),t.texStorage2D(t.TEXTURE_CUBE_MAP,Math.log2(e)+1,t.R11F_G11F_B10F,e,e),this.params(t.TEXTURE_CUBE_MAP,t.LINEAR_MIPMAP_LINEAR,t.LINEAR),this.aniso&&t.texParameterf(t.TEXTURE_CUBE_MAP,this.aniso.TEXTURE_MAX_ANISOTROPY_EXT,16);let n=t.createFramebuffer();t.bindFramebuffer(t.FRAMEBUFFER,n),t.viewport(0,0,e,e),t.enable(t.SCISSOR_TEST);for(let n=0;n<6;n++){t.framebufferTexture2D(t.FRAMEBUFFER,t.COLOR_ATTACHMENT0,t.TEXTURE_CUBE_MAP_POSITIVE_X+n,this.skyTex,0),this.use(this.prog.sky,{u_face:n,u_galN:O.galN,u_galC:O.galC,u_gx:O.galaxies.flat(),u_bbLUT:this.lut});let r=e/4;for(let e=0;e<16;e++)t.scissor(e%4*r,Math.floor(e/4)*r,r,r),this.tri(),t.flush()}t.disable(t.SCISSOR_TEST),t.deleteFramebuffer(n),t.bindTexture(t.TEXTURE_CUBE_MAP,this.skyTex),t.generateMipmap(t.TEXTURE_CUBE_MAP)}baker(e){return this.bakers[e]??=new ot(this)}makeSet(e,t,n=!1){let r=this.gl,i={w:e,h:t,g:this.target(e,t,[r.RGBA16F,r.RGBA32F],r.NEAREST),hist:[0,1].map(()=>this.target(e,t,[r.RGBA16F])),cur:0,bloom:[],count:0,out:n?this.target(e,t,[r.RGBA8]):null},a=e,o=t;for(let e=0;e<et;e++)a=Math.max(1,a>>1),o=Math.max(1,o>>1),i.bloom.push(this.target(a,o,[r.R11F_G11F_B10F]));return i}freeSet(e){e&&[e.g,...e.hist,...e.bloom,e.out].forEach(e=>this.free(e))}uniformsFor(e,t,n){let r=t.a,i=t.rin,a=b(y(r),r),o=t.cam;return{u_a:r,u_rp:v(r),u_isco:y(r),u_plungeEL:[a.E,a.L],u_camX:o.x,u_camR:o.r,u_pU:o.pU,u_pR:o.pR,u_pT:o.pT,u_pF:o.pF,u_proj:t.proj,u_ph:oe(r),u_capture:de(r)*Math.min(Math.max((o.r-2)/4,.12),1),u_rEsc:Math.max(2*o.r,60),u_disk:n.tex,u_bbLUT:this.lut,u_detail:this.detail,u_lnr:n.lnr,u_slice:[nt,n.kmin,n.kmax,D],u_texel:(n.lnr[1]-n.lnr[0])/n.size,u_time:e.time,u_rin:i,u_rout:e.rout,u_thick:e.thick,u_bright:e.diskBright,u_temp:e.diskTemp,u_doppler:e.doppler,u_opacity:e.opacity,u_gamma:e.gamma,u_flags:+!!e.showDisk|(e.debug||0),u_sky:this.skyTex,u_stars:e.showSky?e.starBright:0}}*subframe(e,t,n,{reset:r,maxW:i,clip:a,bands:o=1}){let s=this.gl,c=Math.max(16,Math.round(e.w*n.scale)),l=Math.max(16,Math.round(e.h*n.scale)),u=this.frameNo++;r&&(e.count=0);let d=u%1024+1,f=[it(d,2)-.5,it(d,3)-.5],p=t.views.map((r,i)=>{let a=Math.round(r.rect[0]*c),o=Math.round((r.rect[0]+r.rect[2])*c),s=Math.round(r.rect[0]*e.w),d=Math.round((r.rect[0]+r.rect[2])*e.w);return{U:{...this.uniformsFor(t,r,this.baker(i)),u_jitter:f,u_noise:u*.61803398875%1,u_h:n.h*ue(r.a),u_maxSteps:Math.round(n.maxSteps/ue(r.a)),u_sub:n.sub,u_ringSS:n.ringSS},inR:[a,0,o-a,l],outR:[s,0,d-s,e.h]}});s.disable(s.BLEND);for(let t of p)for(let n=0;n<o;n++){let r=Math.floor(l*n/o),i=Math.floor(l*(n+1)/o);this.bind(e.g,c,l),s.enable(s.SCISSOR_TEST),s.scissor(t.inR[0],r,t.inR[2],i-r),this.use(this.prog.trace,{...t.U,u_view:t.inR}),this.tri(),s.disable(s.SCISSOR_TEST),o>1&&(yield n)}let m=e.hist[e.cur],h=e.hist[1-e.cur];for(let t of p)this.bind(h),s.enable(s.SCISSOR_TEST),s.scissor(...t.outR),this.use(this.prog.resolve,{...t.U,u_disk:e.g.tex[0],u_dir:e.g.tex[1],u_hist:m.tex[0],u_view:t.outR,u_viewIn:t.inR,u_reset:+(e.count===0),u_maxW:i,u_clip:+!!a}),this.tri(),s.disable(s.SCISSOR_TEST);e.cur=1-e.cur,e.count++,e.inScale=[c/e.w,l/e.h]}post(e,t,n){let r=this.gl,{down:i,up:a,comp:o}=this.prog,s=e.hist[e.cur],c=t.bloom;if(c>0){for(let t=0;t<e.bloom.length;t++){let n=e.bloom[t];this.bind(n),this.use(i,{u_src:s.tex[0],u_srcTexel:[1/s.w,1/s.h],u_karis:+(t===0),u_packed:+(t===0)}),this.tri(),s=n}r.enable(r.BLEND),r.blendFunc(r.ONE,r.CONSTANT_COLOR);for(let t=e.bloom.length-1;t>0;t--){let n=e.bloom[t],i=e.bloom[t-1],o=.86;r.blendColor(o,o,o,1),this.bind(i),this.use(a,{u_src:n.tex[0],u_srcTexel:[1/n.w,1/n.h],u_radius:1}),this.tri()}r.disable(r.BLEND)}n?this.bind(e.out):this.bind(null,e.w,e.h),this.use(o,{u_scene:e.hist[e.cur].tex[0],u_bloom:e.bloom[0].tex[0],u_dir:e.g.tex[1],u_dirScale:e.inScale,u_bloomStrength:c*.03,u_exposure:t.exposure,u_fade:t.fade??1,u_resolution:[e.w,e.h]}),this.tri()}prepare(e,t,n){this.skyTex||this.bakeSky(),e.views.forEach((r,i)=>this.baker(i).update(r,e,t,n))}frame(e,t,n,r,{reset:i,maxW:a,clip:o,coarse:s}){this.live&&this.live.w===n&&this.live.h===r||(this.freeSet(this.live),this.live=this.makeSet(n,r),i=!0),this.beginTimer(),this.prepare(e,!1,s);for(let n of this.subframe(this.live,e,t,{reset:i,maxW:a,clip:o}));return this.post(this.live,e,!1),this.endTimer(),this.live.count}async still(e,{w:t,h:n,samples:r=16,q:i,onProgress:a,set:o,toCanvas:s=!1}){let c=this.gl,l=o||this.makeSet(t,n,!s);this.prepare(e,!0);let u=Math.max(1,Math.ceil(t*n/7e5));for(let t=0;t<r;t++){for(let n of this.subframe(l,e,{...i,scale:1},{reset:t===0,maxW:1e6,clip:!1,bands:u}))await this.fence(),a&&a((t+(n+1)/u)/r);u===1&&await this.fence()}this.post(l,e,!s);let d=null;return s||(c.bindFramebuffer(c.FRAMEBUFFER,l.out.fb),d=new Uint8Array(t*n*4),c.readPixels(0,0,t,n,c.RGBA,c.UNSIGNED_BYTE,d)),c.bindFramebuffer(c.FRAMEBUFFER,null),o||this.freeSet(l),d}fence(){let e=this.gl,t=e.fenceSync(e.SYNC_GPU_COMMANDS_COMPLETE,0);return e.flush(),new Promise(n=>{let r=new MessageChannel;r.port1.onmessage=()=>{(e.isContextLost()?e.CONDITION_SATISFIED:e.clientWaitSync(t,0,0))===e.TIMEOUT_EXPIRED?r.port2.postMessage(0):(e.deleteSync(t),n())},r.port2.postMessage(0)})}beginTimer(){if(!this.timer)return;let e=this.gl;for(;this.queries.length&&e.getQueryParameter(this.queries[0],e.QUERY_RESULT_AVAILABLE);){let t=this.queries.shift();e.getParameter(this.timer.GPU_DISJOINT_EXT)||(this.gpuMs=e.getQueryParameter(t,e.QUERY_RESULT)/1e6),e.deleteQuery(t)}this.queries.length>4?this.active=null:(this.active=e.createQuery(),e.beginQuery(this.timer.TIME_ELAPSED_EXT,this.active))}endTimer(){this.timer&&this.active&&(this.gl.endQuery(this.timer.TIME_ELAPSED_EXT),this.queries.push(this.active),this.active=null)}},ot=class{constructor(e){this.r=e,this.key=``,this.size=0,this.slots=[],this.lnr=[0,1]}alloc(e){let t=this.r.gl;this.tex&&(t.deleteTexture(this.tex),this.fbs.forEach(e=>t.deleteFramebuffer(e))),this.size=e,this.tex=t.createTexture(),t.bindTexture(t.TEXTURE_2D_ARRAY,this.tex),t.texStorage3D(t.TEXTURE_2D_ARRAY,Math.log2(e)+1,t.RG8,e,e,D),this.r.params(t.TEXTURE_2D_ARRAY,t.LINEAR_MIPMAP_LINEAR,t.LINEAR,t.REPEAT,t.CLAMP_TO_EDGE),this.fbs=[];for(let e=0;e<D;e++){let n=t.createFramebuffer();t.bindFramebuffer(t.FRAMEBUFFER,n),t.framebufferTextureLayer(t.FRAMEBUFFER,t.COLOR_ATTACHMENT0,this.tex,0,e),this.fbs.push(n)}this.slots=Array(D).fill(null),this.pending=null}update(e,t,n,r){let i=r?1024:2048,a=[e.a.toFixed(4),t.rout.toFixed(2)].join(`|`);i===this.size||a===this.key&&r||this.alloc(i),a!==this.key&&(this.slots.fill(null),this.pending=null,this.key=a);let o=e.a;this.lnr=[Math.log(v(o)*.97),Math.log(t.rout*1.04)];let s=b(y(o),o);this.U={u_a:o,u_rp:v(o),u_isco:y(o),u_plungeEL:[s.E,s.L],u_lnr:this.lnr},this.kmin=Math.floor((t.time-rt)/nt),this.kmax=Math.min(Math.ceil((t.time+t.rout+6)/nt),this.kmin+D-1);let c=[];for(let e=this.kmin;e<=this.kmax;e++){let t=st(e,D);this.slots[t]!==e&&(this.pending&&this.pending.k===e?(this.draw(e,this.pending.y,this.size),this.pending=null):this.draw(e,0,this.size),this.slots[t]=e,c.push(t))}let l=this.kmax+1,u=st(l,D);if(!n&&l-this.kmin<D&&this.slots[u]!==l){this.pending&&this.pending.k===l||(this.pending={k:l,y:0},this.slots[u]=null);let e=this.size/32;this.draw(l,this.pending.y,this.pending.y+e),this.pending.y+=e,this.pending.y>=this.size&&(this.slots[u]=l,this.pending=null,c.push(u))}for(let e of c)this.mip(e)}mip(e){let t=this.r.gl,n=t.TEXTURE_2D_ARRAY,r=Math.log2(this.size);this.mipFb??=t.createFramebuffer(),t.disable(t.BLEND);for(let i=1;i<=r;i++)t.bindFramebuffer(t.FRAMEBUFFER,this.mipFb),t.framebufferTextureLayer(t.FRAMEBUFFER,t.COLOR_ATTACHMENT0,this.tex,i,e),t.viewport(0,0,this.size>>i,this.size>>i),t.bindTexture(n,this.tex),t.texParameteri(n,t.TEXTURE_BASE_LEVEL,i-1),t.texParameteri(n,t.TEXTURE_MAX_LEVEL,i-1),this.r.use(this.r.prog.mip,{u_src:this.tex,u_layer:e}),this.r.tri();t.bindTexture(n,this.tex),t.texParameteri(n,t.TEXTURE_BASE_LEVEL,0),t.texParameteri(n,t.TEXTURE_MAX_LEVEL,r)}draw(e,t,n){let r=this.r.gl;r.bindFramebuffer(r.FRAMEBUFFER,this.fbs[st(e,D)]),r.viewport(0,0,this.size,this.size),r.disable(r.BLEND),r.enable(r.SCISSOR_TEST),this.r.use(this.r.prog.disk,{...this.U,u_time:e*nt});let i=Math.max(1,Math.ceil((n-t)/256));for(let e=0;e<i;e++){let a=Math.round(t+(n-t)*e/i),o=Math.round(t+(n-t)*(e+1)/i);r.scissor(0,a,this.size,o-a),this.r.tri(),i>1&&r.flush()}r.disable(r.SCISSOR_TEST)}},st=(e,t)=>(e%t+t)%t;async function ct(e,t,n){let r=document.createElement(`canvas`);r.width=t,r.height=n;let i=r.getContext(`2d`),a=i.createImageData(t,n),o=t*4;for(let t=0;t<n;t++)a.data.set(e.subarray((n-1-t)*o,(n-t)*o),t*o);for(let e=3;e<a.data.length;e+=4)a.data[e]=255;return i.putImageData(a,0,0),new Promise(e=>r.toBlob(e,`image/png`))}var lt=Math.PI/180;function ut(e,t,n,r){let i=(e,t,n,r)=>e.map((e,i)=>n*e+r*t[i]),{fwd:a,right:o,up:s}=e,c=Math.cos(t),l=Math.sin(t);return[a,o]=[i(a,o,c,l),i(o,a,c,-l)],c=Math.cos(n),l=Math.sin(n),[a,s]=[i(a,s,c,l),i(s,a,c,-l)],c=Math.cos(r),l=Math.sin(r),[o,s]=[i(o,s,c,l),i(s,o,c,-l)],{...e,fwd:a,right:o,up:s}}function dt(e,t,n,r){let i=ut(n,r.yaw||0,r.pitch||0,r.roll||0),a=e=>C(e,i.g);return{x:e,r:t,u:n.u,pU:a(i.u),pR:a(i.right),pT:a(i.up),pF:a(i.fwd)}}function en(e,t,n,r){let i=1e-4,a=S(n,e+i,t,r),o=S(n,e-i,t,r);return a.map((e,t)=>(o[t]-e)/(2*i))}function tn(e,t,n={}){let r=Math.min(Math.max(t.incl,0),180)*lt,i=t.azim*lt,a=t.dist,o=S(a,r,i,e);return dt(o,a,ce(o,T(o,e),e,o.map(e=>-e),en(r,i,a,e)),n)}function nn(e,{r:t,theta:n,phi:r},i={},a=1){let o=se(t,n,r,e),s=o.u;if(a<1){let t=T(o.x,e),n=x(o.x,e),r=-w(C(t,n),s),i=s.map((e,n)=>(e/r-t[n])*a),c=w(C(i,n),i),l=1/Math.sqrt(1-c);s=t.map((e,t)=>l*(e+i[t]))}let c=x(o.x,e).l,l=a<1?c.map((e,t)=>-(e*a+o.x[t]/Math.hypot(...o.x)*(1-a))):c.map(e=>-e),u=ce(o.x,s,e,l,en(n,r,t,e));return{...dt(o.x,t,u,i),ut:o.ut,ur:o.ur,uphi:o.uphi}}var k={a:.9,incl:81,azim:270,dist:27,fov:44,roll:-9,panX:.1,panY:-.03,diskTemp:9800,diskBright:1,doppler:1,bloom:1,exposure:1,starBright:1,rin:1,rout:17,thick:.024,speed:1,quality:`auto`},A=[{id:`default`,name:`默认`,cam:{incl:81,azim:270,dist:27,fov:44,roll:-9,panX:.1,panY:-.03}},{id:`top`,name:`正面俯视`,cam:{incl:14,azim:252,dist:31,fov:46,roll:0,panX:0,panY:0}},{id:`edge`,name:`侧视`,cam:{incl:88.6,azim:270,dist:27,fov:38,roll:0,panX:0,panY:0}},{id:`close`,name:`近景`,cam:{incl:79,azim:232,dist:11.5,fov:58,roll:-5,panX:-.16,panY:.1}},{id:`below`,name:`盘下仰视`,cam:{incl:117,azim:306,dist:22,fov:50,roll:10,panX:-.06,panY:.04}}];{let e=tn(k.a,k),t=e.x.map(t=>-t/Math.hypot(...e.x)),n=[-t[1],t[0],0],r=Math.hypot(...n),i=n.map(e=>e/r),a=[i[1]*t[2]-i[2]*t[1],i[2]*t[0]-i[0]*t[2],i[0]*t[1]-i[1]*t[0]],o=(e,n,r=1)=>{let o=t.map((t,o)=>t*r+e*i[o]+n*a[o]),s=Math.hypot(...o);return o.map(e=>e/s)};O.galN=((e,n,r)=>{let o=t.map((t,o)=>e*i[o]+n*a[o]+r*t),s=Math.hypot(...o);return o.map(e=>e/s)})(.62,.78,-.16),O.galC=o(-.6,.42),O.galaxies=[o(-.05,.1),o(.42,-.3),o(-.55,.2),o(.3,.5,-1),o(-.8,-.1,-.6)]}function rn(e,t){let n=Math.tan(e.fov*Math.PI/360);return[n*t,n,-e.panX*n*t,-e.panY*n]}function an(e,t,n={}){return{time:t,rout:e.rout,thick:e.thick,diskBright:e.diskBright,diskTemp:e.diskTemp,doppler:e.doppler,opacity:13,gamma:.58,bloom:e.bloom,exposure:e.exposure,starBright:e.starBright,showDisk:!0,showSky:!0,fade:1,debug:0,...n}}var on=(e,t)=>y(t)*e.rin;function sn(e,t,n,r){let i=an(e,t,r);return i.views=[{a:e.a,rin:on(e,e.a),cam:tn(e.a,e,{roll:e.roll*Math.PI/180}),proj:rn(e,n),rect:[0,0,1,1]}],i}function cn(e,t,n,r,i=[0,.9]){let a=an(e,t,r),o={...e,panX:0,panY:0,roll:0,fov:Math.min(e.fov*1.4,100)};return a.views=i.map((t,r)=>({a:t,rin:on(e,t),cam:tn(t,o),proj:rn(o,n/2),rect:[r/2,0,.5,1]})),a}function ln(e,t,n,r,i,a,o,s){let c=t.state(n,r),l=an(e,i+c.diskTime,{fade:c.fade,...s});l.exposure*=c.gain;let u=Math.tan(a*Math.PI/360);return l.views=[{a:t.a,rin:on(e,t.a),cam:c.cam,proj:[u*o,u,0,0],rect:[0,0,1,1]}],{scene:l,state:c}}var un=3e3,dn=2.4,er=2,j=e=>(e=Math.min(Math.max(e,0),1))*e*(3-2*e),tr=class{constructor(e,t){this.a=e,this.theta=63*Math.PI/180,this.rp=v(e);let n=ae(e);this.rEnd=Math.max(n+.12*(this.rp-n),.42);let r=Math.log(42),i=(Math.log(this.rEnd)-r)/un;this.r=new Float64Array(3001),this.t=new Float64Array(3001),this.phi=new Float64Array(3001),this.tau=new Float64Array(3001),this.s=new Float64Array(3001);let a=e=>{let t=j((e-this.rp)/3.2),n=.12+.88*j((r-Math.log(e))/.32);return(.112+.118*t)*n},o=t=>{let n=se(t,this.theta,0,e);return[t*n.ut/n.ur,t*n.uphi/n.ur,t/n.ur,-1/a(t)]};this.r[0]=42,this.phi[0]=t;let s=o(42);for(let e=1;e<=un;e++){let t=Math.exp(r+i*e),n=o(Math.exp(r+i*(e-.5))),a=o(t),c=e=>i/6*(s[e]+4*n[e]+a[e]);this.r[e]=t,this.t[e]=this.t[e-1]+c(0),this.phi[e]=this.phi[e-1]+c(1),this.tau[e]=this.tau[e-1]+c(2),this.s[e]=this.s[e-1]+c(3),s=a}this.fallTime=this.s[un],this.duration=this.fallTime+er,this.horizonAt=this.at(null,this.rp).s}at(e,t=null){let n=t===null?this.s:this.r,r=t===null,i=t===null?Math.min(e,this.fallTime):t,a=0,o=un;for(;o-a>1;){let e=a+o>>1;(r?n[e]<=i:n[e]>=i)?a=e:o=e}let s=(i-n[a])/(n[o]-n[a]||1),c=e=>e[a]+(e[o]-e[a])*Math.min(Math.max(s,0),1);return{s:c(this.s),r:c(this.r),t:c(this.t),phi:c(this.phi),tau:c(this.tau)}}state(e,t){let n=this.at(e),r=j(e/3.5),i=nn(this.a,{r:n.r,theta:this.theta,phi:n.phi},t,r),a=-(i.pU[0]-i.pF[0]),o=((1+Math.cos(t.yaw||0)*Math.cos(t.pitch||0))/2)**2,s=1-.55*j((16-n.r)/13),c=Math.exp((1-o)*(.7*j((30-n.r)/20)+1.9*Math.log(Math.max(a,1)))+o*Math.log(s));return{...n,cam:i,gain:c,diskTime:n.t-n.r+42,inside:n.r<this.rp,fade:1-j((e-(this.fallTime-dn))/dn)}}},nr={fall:`<circle cx="8" cy="11" r="3.2"/><path d="M8 1v4.4M6 3.6l2 2 2-2"/>`,split:`<circle cx="8" cy="8" r="6"/><path d="M8 1v14"/>`,tune:`<path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/>`,play:`<path d="M5 3l8 5-8 5z"/>`,pause:`<path d="M5.5 3v10M10.5 3v10"/>`,look:`<path d="M13 8a5 5 0 1 1-1.6-3.7M13 1.8v3h-3"/>`,close:`<path d="M4 4l8 8M12 4l-8 8"/>`,down:`<path d="M4 6l4 4 4-4"/>`},M=e=>`<svg class="i" viewBox="0 0 16 16" aria-hidden="true">${nr[e]}</svg>`,N=(e,t={},n=``)=>{let r=document.createElement(e);for(let[e,n]of Object.entries(t))e.startsWith(`on`)?r.addEventListener(e.slice(2),n):r.setAttribute(e,n);return r.innerHTML=n,r},rr=e=>e.toFixed(0),P=e=>e.toFixed(1),F=e=>e.toFixed(2),ir=[{k:`a`,t:`自旋`,min:0,max:.99,step:.01,f:F},{k:`incl`,t:`倾角`,min:0,max:180,step:.5,f:e=>P(e)+`°`},{k:`dist`,t:`距离`,min:6,max:80,log:!0,f:e=>P(e)+` M`},{k:`diskTemp`,t:`盘温度`,min:4e3,max:18e3,step:100,f:e=>rr(e)+` K`},{k:`diskBright`,t:`盘亮度`,min:0,max:3,step:.01,f:F},{k:`doppler`,t:`多普勒强度`,min:0,max:1.5,step:.01,f:F},{k:`bloom`,t:`泛光`,min:0,max:3,step:.01,f:F},{k:`exposure`,t:`曝光`,min:.25,max:4,log:!0,f:F}],ar=[{k:`azim`,t:`方位`,min:0,max:360,step:.5,f:e=>P(e)+`°`},{k:`fov`,t:`视场角`,min:15,max:90,step:.5,f:e=>P(e)+`°`},{k:`roll`,t:`镜头倾斜`,min:-45,max:45,step:.5,f:e=>P(e)+`°`},{k:`starBright`,t:`星空亮度`,min:0,max:3,step:.01,f:F},{k:`rin`,t:`盘内缘`,min:1,max:3,step:.01,f:e=>F(e)+` × ISCO`},{k:`rout`,t:`盘外缘`,min:10,max:24,step:.5,f:e=>P(e)+` M`},{k:`thick`,t:`盘厚度`,min:.01,max:.05,step:.001,f:e=>(e*200).toFixed(1)+`%`},{k:`speed`,t:`时间流速`,min:0,max:3,step:.01,f:e=>F(e)+` ×`}],or={fast:`流畅`,auto:`自动`,high:`高画质`},sr=5,cr=72,lr=96,ur={fast:{max:.75,min:.35,h:.26,maxSteps:260,sub:4,ringSS:10,px:21e5,ms:9},auto:{max:1,min:.4,h:.22,maxSteps:320,sub:5,ringSS:12,px:38e5,ms:13},high:{max:1,min:1,h:.18,maxSteps:500,sub:7,ringSS:12,px:84e5,ms:1/0}},dr={h:.16,maxSteps:700,sub:8,ringSS:8},I=e=>document.getElementById(e),L=I(`view`),ei=I(`veil`),R=(e,t,n)=>Math.min(Math.max(e,t),n),ti=e=>(e=R(e,0,1))*e*e*(e*(6*e-15)+10),ni=new URLSearchParams(location.search);function ri(e){I(`error`).hidden=!1,I(`error`).textContent=e,ei.style.opacity=0}var z;try{z=new at(L)}catch(e){throw ri(e.message),e}var B={...k};ni.get(`quality`)in ur&&(B.quality=ni.get(`quality`));var V=[`incl`,`azim`,`dist`,`fov`,`roll`,`panX`,`panY`],H=Object.fromEntries(V.map(e=>[e,B[e]])),U={time:330,paused:!1,showDisk:!0,showSky:!0,mode:`orbit`,compare:!1,preset:`default`,busy:!1,lost:!1},W=null,G=!0,ii=0,K=0,q=.7,J=1,Y=0,ai=.8,X={P:B,S:U,set(e,t,n){V.includes(e)?(W=null,U.preset=null,H[e]=t,e!==`dist`&&(B[e]=t)):B[e]=t,n&&(e===`a`||e===`rout`)&&(ii=performance.now()+250),G=!0},show(e,t){U[e]=t,G=!0},pause(e=!U.paused){U.paused=e,G=!0},preset(e,t=2600){let n=A.find(t=>t.id===e);if(!n)return;U.mode===`fall`&&X.fallExit(),U.compare=!1,U.preset=e;let r=Object.fromEntries(V.map(e=>[e,B[e]])),i={...n.cam};i.azim=r.azim+((i.azim-r.azim)%360+540)%360-180,W={from:r,to:i,t:0,ms:t},G=!0},compare(){U.mode===`fall`&&X.fallExit(),U.compare=!U.compare,G=!0},panel(e){Q.panel(e)},reset(){Object.assign(B,{...k,...Object.fromEntries(V.map(e=>[e,B[e]])),quality:B.quality}),U.showDisk=U.showSky=!0,U.paused=!1,X.preset(`default`,1200)},fall(){U.mode===`fall`||U.busy||(W=null,Q.panel(!1),si(0,.6,()=>{U.mode=`fall`,U.compare=!1,Z={path:new tr(B.a,B.azim*Math.PI/180),s:0,play:!0,t0:U.time,yaw:0,pitch:0,turn:null},G=!0,si(1,1.2),Q.hint(`拖动转头　空格暂停　B 回头　Esc 退出`,5e3)}))},fallExit(e=.8){if(U.mode!==`fall`)return;let t=()=>{U.mode=`orbit`,Z=null,Q.endFall(),G=!0,si(1,e)};Z.s>=Z.path.duration?(J=1,t()):si(0,.4,t)},fallToggle(){Z&&(Z.s>=Z.path.fallTime&&(Z.s=0),Z.play=!Z.play,G=!0)},fallScrub(e,t){Z&&(Z.s=e*Z.path.fallTime,Z.hold=t,G=!0,K=performance.now()+150)},lookBack(){if(!Z)return;let e=Math.abs(Math.cos(Z.yaw/2))<.7,t=Math.round(Z.yaw/(2*Math.PI))*2*Math.PI;Z.turn={y0:Z.yaw,p0:Z.pitch,y1:e?(Z.yaw,t):t+Math.PI,t:0},e&&(Z.turn.y1=Math.round(Z.yaw/(2*Math.PI))*2*Math.PI)},async exportPNG(e,t){if(!U.busy){U.busy=!0,Q.exporting(0);try{let n=await ct(await z.still(ci(e/t),{w:e,h:t,samples:24,q:dr,onProgress:e=>Q.exporting(e)}),e,t),r=document.createElement(`a`);r.href=URL.createObjectURL(n),r.download=`Gargantua_a${B.a.toFixed(2)}_${e}x${t}.png`,r.click(),setTimeout(()=>URL.revokeObjectURL(r.href),2e4),Q.hint(`已导出 `+r.download)}catch(e){Q.hint(`导出失败：`+e.message,8e3)}Q.exporting(null),U.busy=!1,G=!0}}},Z=null,Q=function(e,t){let n=[],r=e=>{let r=N(`label`,{class:`row`},`<b>${e.t}</b><output></output>`),i=N(`input`,{type:`range`,min:e.log?0:e.min,max:e.log?1e3:e.max,step:e.log?1:e.step}),a=t=>e.log?e.min*(e.max/e.min)**(t/1e3):+t,o=t=>e.log?1e3*Math.log(t/e.min)/Math.log(e.max/e.min):t;i.addEventListener(`input`,()=>t.set(e.k,a(i.value),!0)),i.addEventListener(`change`,()=>t.set(e.k,a(i.value),!1)),i.addEventListener(`dblclick`,()=>t.set(e.k,k[e.k],!1)),r.append(i);let s=null;return n.push(t=>{let n=t[e.k],c=e.f(n);c!==s&&(s=c,r.children[1].textContent=c,(document.activeElement!==i||Math.abs(a(i.value)-n)>(e.max-e.min)*.002)&&(i.value=o(n)),i.style.setProperty(`--p`,`${100*(o(n)-i.min)/(i.max-i.min)}%`))}),r},i=(e,t,r)=>{let i=N(`button`,{type:`button`,class:`sw`,role:`switch`,"aria-label":e,onclick:()=>{r(!t()),o()}}),a=N(`div`,{class:`line`},`<span>${e}</span>`);a.append(i);let o=()=>i.setAttribute(`aria-checked`,String(t()));return n.push(o),a},a=N(`nav`,{class:`dock`,"aria-label":`机位与功能`}),o=A.map((e,n)=>N(`button`,{type:`button`,title:`快捷键 ${n+1}`,onclick:()=>t.preset(e.id)},e.name)),s=N(`button`,{type:`button`,title:`自旋 0 / 0.9 对照（C）`,onclick:()=>t.compare()},M(`split`)+`<span class="act-t">自旋 0 / 0.9 对照</span>`),c=N(`button`,{type:`button`,title:`坠入（F）`,onclick:()=>t.fall()},M(`fall`)+`<span>坠入</span>`),l=N(`button`,{type:`button`,title:`参数（P）`,"aria-expanded":`false`,onclick:()=>t.panel()},M(`tune`)+`<span class="act-t">参数</span>`);a.append(...o,N(`span`,{class:`sp`}),s,c,l);let u=N(`aside`,{class:`panel hide`,"aria-label":`参数`}),d=N(`p`,{class:`note`}),f=N(`div`,{class:`seg`,role:`group`,"aria-label":`画质`}),p=Object.entries(or).map(([e,n])=>N(`button`,{type:`button`,onclick:()=>t.set(`quality`,e)},n));f.append(...p);let m=N(`p`,{class:`note`});ir.forEach((e,t)=>{u.append(r(e)),t===0&&u.append(d)}),u.append(N(`div`,{class:`row`},`<b>画质</b>`),f,m,N(`hr`));let h=N(`div`,{hidden:``}),g=N(`button`,{type:`button`,class:`more`,"aria-expanded":`false`,onclick:()=>{h.hidden=!h.hidden,g.setAttribute(`aria-expanded`,String(!h.hidden)),h.hidden||g.scrollIntoView({behavior:`smooth`,block:`start`})}},`<span>更多</span>${M(`down`)}`);h.append(...ar.map(r),i(`吸积盘`,()=>t.S.showDisk,e=>t.show(`showDisk`,e)),i(`星空`,()=>t.S.showSky,e=>t.show(`showSky`,e)),i(`暂停转动`,()=>t.S.paused,e=>t.pause(e)));let ee=N(`select`,{"aria-label":`导出尺寸`},`<option value="1920x1080">1920 × 1080</option><option value="2560x1440">2560 × 1440</option><option value="3840x2160" selected>3840 × 2160</option>`),te=N(`button`,{type:`button`,class:`act`,onclick:()=>t.exportPNG(...ee.value.split(`x`).map(Number))},`导出 PNG`),ne=N(`div`,{class:`line`});ne.append(ee,te);let _=N(`div`,{class:`line`});_.append(N(`button`,{type:`button`,class:`act`,onclick:()=>t.reset()},`恢复默认`)),h.append(N(`hr`),ne,_,N(`p`,{class:`note`},`H 隐藏界面　空格 暂停　1–5 机位<br>C 对照　F 坠入　P 参数　双击滑块复位`)),u.append(g,h);let re=N(`div`,{class:`fall`,hidden:``}),ie=N(`button`,{type:`button`,"aria-label":`播放或暂停`,onclick:()=>t.fallToggle()}),ae=N(`div`,{class:`track`}),b=N(`input`,{type:`range`,min:0,max:1e3,step:1,"aria-label":`坠落时间轴`});b.addEventListener(`input`,()=>t.fallScrub(b.value/1e3,!0)),b.addEventListener(`change`,()=>t.fallScrub(b.value/1e3,!1));let x=N(`i`,{class:`tick`});ae.append(b,x);let S=N(`span`,{class:`r num`});re.append(ie,ae,S,N(`button`,{type:`button`,title:`回头或转回前方（B）`,onclick:()=>t.lookBack()},M(`look`)+`<span>回头</span>`),N(`button`,{type:`button`,title:`退出（Esc）`,onclick:()=>t.fallExit()},M(`close`)+`<span class="act-t">退出</span>`));let C=N(`div`,{class:`crossed`,"aria-live":`polite`},`已越过事件视界`),w=N(`div`,{class:`cmp`,hidden:``},[0,.9].map(e=>`<div>自旋 ${e}<small>视界 ${v(e).toFixed(2)} M　盘内缘 ${y(e).toFixed(2)} M</small></div>`).join(``)),T=N(`div`,{class:`hint`});e.append(w,a,u,re,C,T);let se=0,ce=null;return{sync(e,t,r){if(!u.classList.contains(`hide`)){n.forEach(t=>t(e));let t=`视界 ${v(e.a).toFixed(3)}　ISCO ${y(e.a).toFixed(3)}<br>光子轨道 ${oe(e.a).toFixed(3)} / ${oe(e.a,!1).toFixed(3)}`;d.innerHTML!==t&&(d.innerHTML=t),p.forEach((t,n)=>t.classList.toggle(`on`,Object.keys(or)[n]===e.quality)),r&&m.innerHTML!==r&&(m.innerHTML=r)}o.forEach((e,n)=>e.classList.toggle(`on`,t.preset===A[n].id&&!t.compare)),s.classList.toggle(`on`,t.compare),a.hidden=t.mode===`fall`,re.hidden=t.mode!==`fall`,w.hidden=!t.compare||t.mode===`fall`},syncFall(e,t,n){ce!==n&&(ce=n,ie.innerHTML=M(n?`pause`:`play`));let r=1e3*Math.min(e.s,t.fallTime)/t.fallTime;b.value=r,b.style.setProperty(`--p`,r/10+`%`),x.style.left=`calc(${100*t.horizonAt/t.fallTime}% )`,S.textContent=`r ${e.r.toFixed(2)} M`,C.classList.toggle(`on`,e.inside&&e.fade>.02)},endFall(){C.classList.remove(`on`)},panel(e){let t=e===void 0?!u.classList.contains(`hide`):!e;u.classList.toggle(`hide`,t),l.classList.toggle(`on`,!t),l.setAttribute(`aria-expanded`,String(!t))},idle(t){e.classList.toggle(`idle`,t)},hidden(t){return t===void 0?e.classList.toggle(`off`):e.classList.toggle(`off`,t),e.classList.contains(`off`)},hint(e,t=4e3){T.textContent=e,T.classList.add(`on`),clearTimeout(se),se=setTimeout(()=>T.classList.remove(`on`),t)},exporting(e){te.disabled=e!==null,te.textContent=e===null?`导出 PNG`:`${Math.round(e*100)}%`}}}(I(`ui`),X);ni.get(`ui`)===`0`&&Q.hidden(!0);var oi=null;function si(e,t,n){Y=1-e,ai=1/t,oi=n||null}function ci(e){let t={showDisk:U.showDisk,showSky:U.showSky};if(U.mode===`fall`)return ln(B,Z.path,Z.s,{yaw:Z.yaw,pitch:Z.pitch},Z.t0,cr,e,t).scene;let n=4.5*R((B.rout+2-B.dist)/3,0,1),r=B.incl-90,i=n>0&&Math.abs(r)<n&&!W?{...B,incl:90+(r<0?-n:n)}:B;return(U.compare?cn:sn)(i,U.time,e,t)}{let e=new Map,t=0,n=()=>{let[t,n]=[...e.values()];return Math.hypot(t.x-n.x,t.y-n.y)};L.addEventListener(`pointerdown`,r=>{L.setPointerCapture(r.pointerId),e.set(r.pointerId,{x:r.clientX,y:r.clientY}),e.size===2&&(t=n()),L.classList.add(`drag`)}),L.addEventListener(`pointermove`,r=>{let a=e.get(r.pointerId);if(!a)return;let o=r.clientX-a.x,s=r.clientY-a.y;if(a.x=r.clientX,a.y=r.clientY,e.size===2){let e=n();i(t/e),t=e;return}if(U.mode===`fall`){Z.turn=null;let e=cr*Math.PI/180/innerHeight;Z.yaw-=o*e,Z.pitch=R(Z.pitch+s*e,-1.5,1.5),G=!0,K=performance.now()+150;return}if(W){W=null;for(let e of V)H[e]=B[e]}U.preset=null;let c=U.compare?0:B.roll*Math.PI/180,l=Math.cos(c),u=Math.sin(c);H.azim-=(l*o-u*s)*.22,H.incl=R(H.incl-(u*o+l*s)*.18,0,180)});let r=t=>{e.delete(t.pointerId),e.size||L.classList.remove(`drag`)};L.addEventListener(`pointerup`,r),L.addEventListener(`pointercancel`,r);let i=e=>{if(U.mode!==`fall`){if(W){W=null;for(let e of V)H[e]=B[e]}U.preset=null,H.dist=R(H.dist*e,6,80)}};L.addEventListener(`wheel`,e=>{e.preventDefault(),i(Math.exp(R(e.deltaY,-240,240)*.0011))},{passive:!1});let a=0,o=()=>{Q.idle(!1),clearTimeout(a),a=setTimeout(()=>Q.idle(!0),3500)};addEventListener(`pointermove`,o),o(),addEventListener(`keydown`,e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName===`SELECT`)return;let t=e.key.toLowerCase();if(o(),t===`h`)Q.hidden()===!1&&Q.hint(`按 H 再次隐藏界面`,2e3);else if(t===` `){if(e.target.tagName===`BUTTON`)return;e.preventDefault(),U.mode===`fall`?X.fallToggle():X.pause()}else t===`f`?X.fall():t===`c`?X.compare():t===`p`&&U.mode!==`fall`?X.panel():t===`b`?X.lookBack():t===`escape`?U.mode===`fall`?X.fallExit():Q.panel(!1):t>=`1`&&t<=String(A.length)&&X.preset(A[t-1].id)})}var li=0,ui=60,$=0,di=0,ea=null,ta=``,na=(e,t,n)=>e*(t/e)**n;function ra(e){if(W){W.t+=e*1e3/W.ms;let t=ti(W.t);for(let e of V)B[e]=e===`dist`?na(W.from[e],W.to[e],t):W.from[e]+(W.to[e]-W.from[e])*t;W.t>=1&&(W=null);for(let e of V)H[e]=B[e]}else{let t=1-Math.exp(-e*11);for(let e of V){let n=H[e]-B[e];B[e]=Math.abs(n)<1e-4?H[e]:B[e]+n*t}}if(!W&&(B.azim<0||B.azim>=360)){let e=-360*Math.floor(B.azim/360);B.azim+=e,H.azim+=e}}function ia(e){if(Z.turn){Z.turn.t+=e/1.6;let t=ti(Z.turn.t);Z.yaw=Z.turn.y0+(Z.turn.y1-Z.turn.y0)*t,Z.pitch=Z.turn.p0*(1-t),Z.turn.t>=1&&(Z.turn=null),G=!0}return Z.play&&!Z.hold&&(Z.s+=e,Z.s>=Z.path.duration)?(X.fallExit(2.2),!1):!0}function aa(e){requestAnimationFrame(aa);let t=(e-li)/1e3;if(li=e,U.busy||U.lost||document.hidden)return;let n=R(t,0,.1);if(t>0&&t<.25&&(ui+=(1/t-ui)*.05),J!==Y&&(J=Y>J?Math.min(J+n*ai,Y):Math.max(J-n*ai,Y),ei.style.opacity=ti(J),J===Y&&oi)){let e=oi;oi=null,e()}if(ra(n),U.mode===`fall`&&!ia(n))return;let r=!U.paused&&B.speed>0;U.mode===`orbit`&&r&&(U.time+=n*sr*B.speed);let i=ur[B.quality],a=Math.min(devicePixelRatio||1,2),o=Math.max(16,Math.round(innerWidth*a)),s=Math.max(16,Math.round(innerHeight*a)),c=Math.min(1,Math.sqrt(i.px/(o*s)));o=Math.round(o*c),s=Math.round(s*c),(L.width!==o||L.height!==s)&&(L.width=o,L.height=s,G=!0);let l=U.mode===`fall`?``:V.map(e=>B[e].toFixed(4)).join()+U.compare;l!==ta&&(ta=l,K=e+120,G=!0);let u=e<K||U.mode===`fall`&&(Z.play||Z.turn),d=U.mode===`fall`?Z.play:r;if(ea!==B.quality&&(ea=B.quality,q=R(q,i.min,i.max),di=-20,G=!0),!G&&!d&&!u&&z.live&&z.live.count>=lr){g();return}if(z.gpuMs>0&&($+=(z.gpuMs-$)*.18),i.ms<1e6&&++di>($>i.ms*1.6?7:20)&&$>0){let e=i.ms/$;(e<.92||e>1.18&&q<i.max)&&(q=R(q*R(Math.sqrt(e),.7,1.08),i.min,i.max),di=0)}else i.ms>=1e6&&(q=i.max);let f=e<ii,p=q;u&&B.quality!==`high`&&(p*=.86),u&&B.quality===`high`&&(p=.8),p=Math.round(p*40)/40;let m=!d&&!u,h=U.mode===`fall`&&Z.path.at(Z.s).r<5;try{z.frame(ci(o/s),{scale:m?Math.max(p,.75):p,h:i.h,maxSteps:i.maxSteps,sub:i.sub,ringSS:h?3:i.ringSS},o,s,{reset:G&&m,maxW:m?400:u?2.2:6,clip:!m,coarse:f})}catch(e){if(!z.gl.isContextLost())throw ri(e.message),U.busy=!0,e}G=f,g();function g(){let t=`${Math.round(ui)} 帧/秒　显卡 ${z.gpuMs?z.gpuMs.toFixed(1)+` 毫秒`:`—`}<br>输出 ${L.width} × ${L.height}　内部 ${Math.round((z.live&&z.live.inScale?z.live.inScale[1]:q)*100)}%`;if((e-(g.t||0)>200||G)&&(aa.info=t,g.t=e),Q.sync(B,U,aa.info),U.mode===`fall`){let e=Z.path.state(Z.s,Z);Q.syncFall({...e,s:Z.s},Z.path,Z.play)}}}L.addEventListener(`webglcontextlost`,e=>{e.preventDefault(),U.lost=!0}),L.addEventListener(`webglcontextrestored`,()=>{try{z.init(),U.lost=!1,G=!0}catch(e){ri(e.message)}}),document.addEventListener(`visibilitychange`,()=>{li=performance.now(),G=!0}),requestAnimationFrame(e=>{li=e,aa(e),Y=0,Q.hint(`拖动旋转　滚轮缩放　H 隐藏界面`,6500)});</script>
+  </body>
+</html>

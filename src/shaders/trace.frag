@@ -91,8 +91,9 @@ Look locate(vec3 x, float ts) {
 // 到表面的归一化高度：< 1 在盘内。低频密度决定当地厚度，所以表面有起伏
 // 盘的外缘参差不齐：低频密度高的地方伸得远，低的地方早早断开
 float outerEdge(Look k) {
-  float e = 1.0 - smoothstep(0.34, 1.0, (k.r - u_rin) / (u_rout - u_rin) + 0.95 * (0.42 - k.low));
-  return e * e;
+  float q = (k.r - u_rin) / (u_rout - u_rin);
+  float e = 1.0 - smoothstep(0.40, 1.0, q + 0.58 * (0.40 - k.low));
+  return e * e * (1.0 - smoothstep(0.62, 0.95, q));
 }
 float surfaceZ(Look k) { return abs(k.zeta) / ((0.35 + 1.75 * k.low) * (0.12 + 0.88 * sqrt(outerEdge(k)))); }
 
@@ -154,16 +155,21 @@ void traceRay(vec2 px, float dith, out vec3 col, out float T, out vec3 dir, out 
   vec3 v0, f0; float r0, w0;
   float dt0 = rhs(x, p, E, v0, f0, r0, w0);
   float pixAng = 2.0 * u_proj.y / u_view.w;
+  // 离临界曲线几个像素以内才算“临界”，需要加密采样：
+  //   被捕获的光线在光子轨道附近的径向速度满足 ṙ² ≈ 2 δb/b；逃逸的光线绕行角 ≈ 2.7 − ln(δb/b)
+  float db = clamp(2.5 * pixAng * u_camR / 5.2, 0.004, 0.2);
+  float rdT = sqrt(2.0 * db) * 1.5, rdMin = 1e3, swT = clamp(2.7 - log(db), 4.0, 6.4);
 
   for (int i = 0; i < 1500; i++) {
     if (i >= u_maxSteps) break;
     float r = r0;
     float D = r * r - 2.0 * r + a * a;
     bool outgoing = r > u_rp && w0 * D > E * (r * r + a * a) - a * L;
-    if (outgoing && r < u_rp + u_capture) { crit = max(crit, sweep - 3.4); break; }
+    if (outgoing && r < u_rp + u_capture) { crit = max(crit, rdT - rdMin); break; }
     float speed = length(v0);
     float rd = -dot(x, v0) / r;
-    if (r > u_rEsc && rd > 0.0) { esc = step(0.0, E);  crit = sweep - 5.0; break; }
+    if (outgoing && r < 7.0) rdMin = min(rdMin, abs(rd) / E);
+    if (r > u_rEsc && rd > 0.0) { esc = step(0.0, E);  crit = sweep - swT; break; }
 
     float far = 1.0 + min(r * 0.05, 1.5);
     float k = max(speed / (r * far), 0.6 * length(f0) / length(p));   // 第二项：能层里 E ≈ 0 的光线
@@ -205,8 +211,10 @@ void traceRay(vec2 px, float dith, out vec3 col, out float T, out vec3 dir, out 
         coarse = max(coarse, len / float(u_sub));
         vec3 m0 = v0 * d, m1 = vn * d;
         float l = inside ? carry : coarse * dith, last = 0.0;
+        float lm = za * zb < 0.0 ? clamp((-za / dz - s0) / (s1 - s0), 0.0, 1.0) * len : -1.0;
         for (int j = 0; j < 40; j++) {
-          if (j >= 2 * u_sub + 1) break;
+          if (j >= 2 * u_sub + 2) break;
+          if (!inside && lm > last && lm < l) l = lm;      // 粗步不许越过盘的中面：外缘再薄也不会漏掉
           if (l > len) {
             // 每一段的终点也要测一次，否则恰好落在两步之间的表面会晚一步才发现，盘上就出现细斜线
             if (inside || last >= len) break;
@@ -220,7 +228,7 @@ void traceRay(vec2 px, float dith, out vec3 col, out float T, out vec3 dir, out 
           if (!inside) {
             if (!valid) { last = l; l += coarse; continue; }
             float lo = last, hi = l;
-            for (int b = 0; b < 4; b++) {
+            for (int b = 0; b < 5; b++) {
               float m = 0.5 * (lo + hi), sm = mix(s0, s1, m / len);
               if (surfaceZ(locate(hermite(sm, x, m0, xn, m1), tBase + dtS * sm)) < 1.0) hi = m; else lo = m;
             }

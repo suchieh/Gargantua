@@ -9,6 +9,7 @@ import vertSrc from './shaders/fullscreen.vert?raw';
 import noiseSrc from './shaders/noise.glsl?raw';
 import gasSrc from './shaders/gas.glsl?raw';
 import bakeDiskSrc from './shaders/bake_disk.frag?raw';
+import mipSrc from './shaders/mip.frag?raw';
 import bakeDetailSrc from './shaders/bake_detail.frag?raw';
 import bakeSkySrc from './shaders/bake_sky.frag?raw';
 import traceSrc from './shaders/trace.frag?raw';
@@ -69,6 +70,7 @@ export class Renderer {
     this.prog = {
       sky: this.program(vs, HEAD + noiseSrc + bakeSkySrc),
       disk: this.program(vs, HEAD + noiseSrc + gasSrc + bakeDiskSrc),
+      mip: this.program(vs, HEAD + mipSrc),
       detail: this.program(vs, HEAD + noiseSrc + bakeDetailSrc),
       trace: this.program(vs, HEAD + gasSrc + traceSrc),
       resolve: this.program(vs, HEAD + noiseSrc + resolveSrc),
@@ -446,13 +448,13 @@ class DiskBaker {
 
     this.kmin = Math.floor((scene.time - LOOKBACK) / SLICE_DT);
     this.kmax = Math.min(Math.ceil((scene.time + scene.rout + 6) / SLICE_DT), this.kmin + SLICE_LAYERS - 1);
-    let dirty = false;
+    const dirty = [];
     for (let k = this.kmin; k <= this.kmax; k++) {
       const s = mod(k, SLICE_LAYERS);
       if (this.slots[s] === k) continue;
       if (this.pending && this.pending.k === k) { this.draw(k, this.pending.y, this.size); this.pending = null; } else this.draw(k, 0, this.size);
       this.slots[s] = k;
-      dirty = true;
+      dirty.push(s);
     }
     // 预烘焙下一片（所在槽位必须已经不在窗口内）
     const nk = this.kmax + 1, ns = mod(nk, SLICE_LAYERS);
@@ -461,13 +463,28 @@ class DiskBaker {
       const step = this.size / 32;
       this.draw(nk, this.pending.y, this.pending.y + step);
       this.pending.y += step;
-      if (this.pending.y >= this.size) { this.slots[ns] = nk; this.pending = null; dirty = true; }
+      if (this.pending.y >= this.size) { this.slots[ns] = nk; this.pending = null; dirty.push(ns); }
     }
-    if (dirty) {
-      const gl = this.r.gl;
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.tex);
-      gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+    for (const s of dirty) this.mip(s);
+  }
+
+  mip(layer) {
+    const gl = this.r.gl, T = gl.TEXTURE_2D_ARRAY, top = Math.log2(this.size);
+    this.mipFb ??= gl.createFramebuffer();
+    gl.disable(gl.BLEND);
+    for (let l = 1; l <= top; l++) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.mipFb);
+      gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, this.tex, l, layer);
+      gl.viewport(0, 0, this.size >> l, this.size >> l);
+      gl.bindTexture(T, this.tex);
+      gl.texParameteri(T, gl.TEXTURE_BASE_LEVEL, l - 1);
+      gl.texParameteri(T, gl.TEXTURE_MAX_LEVEL, l - 1);
+      this.r.use(this.r.prog.mip, { u_src: this.tex, u_layer: layer });
+      this.r.tri();
     }
+    gl.bindTexture(T, this.tex);
+    gl.texParameteri(T, gl.TEXTURE_BASE_LEVEL, 0);
+    gl.texParameteri(T, gl.TEXTURE_MAX_LEVEL, top);
   }
 
   draw(k, y0, y1) {

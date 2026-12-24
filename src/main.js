@@ -9,9 +9,9 @@ const FALL_FOV = 72;
 const CONVERGED = 96;             // 静止画面累积到这么多子帧就停止渲染，省电
 // scale 上限；h 步长；sub 盘内采样；ringSS 临界曲线加密；px 输出像素数上限；ms 目标显卡耗时
 const TIERS = {
-  fast: { max: 0.75, min: 0.35, h: 0.26, maxSteps: 260, sub: 4, ringSS: 12, px: 2.1e6, ms: 9 },
-  auto: { max: 1, min: 0.4, h: 0.22, maxSteps: 320, sub: 5, ringSS: 14, px: 3.8e6, ms: 13 },
-  high: { max: 1, min: 1, h: 0.16, maxSteps: 700, sub: 8, ringSS: 16, px: 8.4e6, ms: Infinity },
+  fast: { max: 0.75, min: 0.35, h: 0.26, maxSteps: 260, sub: 4, ringSS: 10, px: 2.1e6, ms: 9 },
+  auto: { max: 1, min: 0.4, h: 0.22, maxSteps: 320, sub: 5, ringSS: 12, px: 3.8e6, ms: 13 },
+  high: { max: 1, min: 1, h: 0.18, maxSteps: 500, sub: 7, ringSS: 12, px: 8.4e6, ms: Infinity },
 };
 const STILL_Q = { h: 0.16, maxSteps: 700, sub: 8, ringSS: 8 };
 
@@ -30,7 +30,7 @@ const P = { ...DEFAULTS };                         // 当前参数（镜头参�
 if (qs.get('quality') in TIERS) P.quality = qs.get('quality');
 const CAM = ['incl', 'azim', 'dist', 'fov', 'roll', 'panX', 'panY'];
 const goal = Object.fromEntries(CAM.map((k) => [k, P[k]]));
-const S = { time: 400, paused: false, showDisk: true, showSky: true, mode: 'orbit', compare: false, preset: 'default', busy: false, lost: false };
+const S = { time: 330, paused: false, showDisk: true, showSky: true, mode: 'orbit', compare: false, preset: 'default', busy: false, lost: false };
 let tween = null, dirty = true, coarseUntil = 0, movingUntil = 0;
 let scale = 0.7, veilA = 1, veilTo = 0, veilRate = 0.8;
 

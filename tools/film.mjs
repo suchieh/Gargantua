@@ -6,13 +6,13 @@ const [mode, out, t0 = '0', t1 = '29', fps = '30', samples = '8', width = '1920'
 const w = +width, h = Math.round((w * 9) / 16), o = JSON.parse(extra);
 const b = await open({ width: 640, height: 360 });
 const enc = out.endsWith('.mp4')
-  ? ['-c:v', 'libx264', '-crf', '18', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out]
+  ? ['-c:v', 'libx264', '-crf', '21', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out]
   : ['-q:v', '2', out];
 const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', fps, '-i', '-', ...enc], { stdio: ['pipe', 'inherit', 'inherit'] });
 const n = Math.round((t1 - t0) * fps), start = Date.now();
 for (let i = 0; i < n; i++) {
   const s = +t0 + i / fps;
-  const j = await b.page.evaluate((a) => window.__g.film(a), { w, h, samples: +samples, ...o, ...(mode === 'fall' ? { fall: { s, look: o.look } } : { time: 400 + s * 5 }) });
+  const j = await b.page.evaluate((a) => window.__g.film(a), { w, h, samples: +samples, ...o, ...(mode === 'fall' ? { fall: { s, look: o.look } } : { time: 330 + s * 5 }) });
   if (!ff.stdin.write(Buffer.from(j, 'base64'))) await new Promise((r) => ff.stdin.once('drain', r));
   if (i % 100 === 99) console.log(`${i + 1}/${n}，${((Date.now() - start) / (i + 1)).toFixed(0)} ms/帧`);
 }
