@@ -51,11 +51,24 @@ export class Renderer {
     });
     if (!gl) throw new Error('这个浏览器不支持 WebGL2。请使用新版 Chrome 或 Edge。');
     this.gl = gl;
-    this.init();
+    this.compileAll();
   }
 
-  // 所有 GPU 资源都在这里创建；上下文丢失并恢复后再调用一次即可
-  init() {
+  // 首次打开：等浏览器在后台并行编译完着色器，期间页面不卡住
+  async ready() {
+    const gl = this.gl, ext = gl.getExtension('KHR_parallel_shader_compile');
+    const all = Object.values(this.prog);
+    while (ext && !gl.isContextLost() && !all.every((q) => gl.getProgramParameter(q.p, ext.COMPLETION_STATUS_KHR))) {
+      await new Promise((ok) => setTimeout(ok, 30));
+    }
+    this.createResources();
+  }
+
+  // 上下文丢失并恢复后调用：重新创建所有 GPU 资源
+  init() { this.compileAll(); this.createResources(); }
+
+  // 一次提交全部着色器，先不查询结果：查询会迫使浏览器逐个排队编译
+  compileAll() {
     const gl = this.gl;
     if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('当前显卡不支持浮点渲染目标（EXT_color_buffer_float）。');
     gl.getExtension('OES_texture_float_linear');
@@ -78,6 +91,11 @@ export class Renderer {
       up: this.program(vs, HEAD + upSrc),
       comp: this.program(vs, HEAD + compSrc),
     };
+  }
+
+  createResources() {
+    const gl = this.gl;
+    for (const q of Object.values(this.prog)) this.finishProgram(q);
     this.vao = gl.createVertexArray();
     gl.bindVertexArray(this.vao);
 
@@ -113,25 +131,26 @@ export class Renderer {
     const gl = this.gl, sh = gl.createShader(type);
     gl.shaderSource(sh, src);
     gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) {
-      throw new Error('着色器编译失败：\n' + gl.getShaderInfoLog(sh));
-    }
     return sh;
   }
   program(vs, src) {
-    const gl = this.gl, p = gl.createProgram();
+    const gl = this.gl, p = gl.createProgram(), fs = this.compile(gl.FRAGMENT_SHADER, src);
     gl.attachShader(p, vs);
-    gl.attachShader(p, this.compile(gl.FRAGMENT_SHADER, src));
+    gl.attachShader(p, fs);
     gl.linkProgram(p);
+    return { p, vs, fs, types: null };
+  }
+  finishProgram(q) {
+    const gl = this.gl, { p, vs, fs } = q;
     if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) {
-      throw new Error('着色器链接失败：\n' + gl.getProgramInfoLog(p));
+      const log = [vs, fs].map((sh) => gl.getShaderInfoLog(sh)).join('') + gl.getProgramInfoLog(p);
+      throw new Error('着色器编译失败：\n' + log);
     }
-    const types = new Map(), n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0;
+    const types = q.types = new Map(), n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0;
     for (let i = 0; i < n; i++) {
       const u = gl.getActiveUniform(p, i);
       types.set(u.name.replace('[0]', ''), { loc: gl.getUniformLocation(p, u.name), type: u.type });
     }
-    return { p, types };
   }
   use(prog, values) {
     const gl = this.gl;

@@ -17,7 +17,7 @@ html, body {
 }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; outline: none; }
 #view.drag { cursor: grabbing; }
-#veil { position: fixed; inset: 0; background: #000; pointer-events: none; opacity: 1; }
+#veil { position: fixed; inset: 0; background: #000; pointer-events: none; opacity: 1; display: grid; place-items: center; color: rgb(var(--ink) / 0.5); letter-spacing: 0.3em; }
 
 #ui { position: fixed; inset: 0; pointer-events: none; user-select: none; transition: opacity 0.35s; }
 #ui.off { opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0s 0.35s; }

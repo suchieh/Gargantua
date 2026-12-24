@@ -30,7 +30,7 @@ const P = { ...DEFAULTS };                         // 当前参数（镜头参�
 if (qs.get('quality') in TIERS) P.quality = qs.get('quality');
 const CAM = ['incl', 'azim', 'dist', 'fov', 'roll', 'panX', 'panY'];
 const goal = Object.fromEntries(CAM.map((k) => [k, P[k]]));
-const S = { time: 330, paused: false, showDisk: true, showSky: true, mode: 'orbit', compare: false, preset: 'default', busy: false, lost: false };
+const S = { time: 330, paused: false, showDisk: true, showSky: true, mode: 'orbit', compare: false, preset: 'default', busy: true, lost: false };
 let tween = null, dirty = true, coarseUntil = 0, movingUntil = 0;
 let scale = 0.7, veilA = 1, veilTo = 0, veilRate = 0.8;
 
@@ -296,9 +296,18 @@ canvas.addEventListener('webglcontextrestored', () => {
 });
 document.addEventListener('visibilitychange', () => { last = performance.now(); dirty = true; });
 
-requestAnimationFrame((t) => { last = t; loop(t); veilTo = 0; ui.hint('拖动旋转　滚轮缩放　H 隐藏界面', 6500); });
+// 着色器在后台编译；这段时间黑幕上写着“正在准备”
+R.ready().then(() => {
+  S.busy = false;
+  requestAnimationFrame((t) => {
+    last = t; loop(t);
+    veil.textContent = '';
+    veilTo = 0;
+    ui.hint('拖动旋转　滚轮缩放　H 隐藏界面', 6500);
+  });
 
-// 开发模式下给截图、录制与测量脚本用的入口；构建产物里没有
-if (import.meta.env.DEV) {
-  import('./devtools.js').then((m) => m.install({ R, S, P, app, canvas, STILL_Q, getF: () => F, stats: () => ({ fps, ema, scale, gpu: R.gpuMs }) }));
-}
+  // 开发模式下给截图、录制与测量脚本用的入口；构建产物里没有
+  if (import.meta.env.DEV) {
+    import('./devtools.js').then((m) => m.install({ R, S, P, app, canvas, STILL_Q, getF: () => F, stats: () => ({ fps, ema, scale, gpu: R.gpuMs }) }));
+  }
+}).catch((e) => { fail(e.message); throw e; });
