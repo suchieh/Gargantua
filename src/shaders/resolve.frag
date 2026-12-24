@@ -16,7 +16,7 @@ uniform vec4 u_viewIn;        // 本视口在内部目标中的 xy 原点、zw �
 uniform vec2 u_jitter;
 uniform vec4 u_proj;
 uniform vec4 u_pU, u_pR, u_pT, u_pF;
-uniform float u_stars, u_doppler;
+uniform float u_stars, u_doppler, u_gamma;
 uniform float u_maxW;         // 历史权重上限
 uniform int  u_reset;
 uniform int  u_clip;          // 1 = 用邻域约束历史，防拖影
@@ -119,7 +119,8 @@ void main() {
     float g = pow(clamp(1.0 / max(E, 1e-3), 0.05, 12.0), u_doppler);
     vec4 b0 = textureLod(u_bbLUT, vec2(log(7.0) / log(40.0), 0.5), 0.0);
     vec4 b1 = textureLod(u_bbLUT, vec2(clamp(log(7.0 * g) / log(40.0), 0.0, 1.0), 0.5), 0.0);
-    sky *= b1.rgb * b1.a / (b0.rgb * b0.a) * u_stars * smoothstep(0.08, 0.2, g);
+    // 亮度比与盘用同一条压缩曲线 u_gamma，否则回头看时红移的星光会全部沉进黑里
+    sky *= b1.rgb / b0.rgb * pow(b1.a / b0.a, u_gamma) * u_stars * smoothstep(0.08, 0.2, g);
   }
 
   // ---- 盘：Catmull–Rom 重建，并按最近采样点的距离做时间上采样 ----

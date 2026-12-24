@@ -240,3 +240,27 @@ test('远处的下落观察者与静止观察者画面几乎一致', () => {
     for (let j = 1; j < 4; j++) near(p[j] / p[0], q[j] / q[0], 1.5 * v, '方向');
   }
 });
+
+test('坠入途中每条视线的结局与径向势的解析判据一致（含能层与视界以内）', async () => {
+  const { fallingCamera } = await import('../src/camera.js');
+  const a = 0.9, rp = K.outerHorizon(a), T = Math.tan(Math.PI / 5);
+  let wrong = 0, n = 0;
+  for (const r of [12, 3, 1.6, 1.437, 1.43, 1.1, 0.8]) for (const yaw of [0, 1.6, Math.PI]) {
+    const c = fallingCamera(a, { r, theta: 1.1, phi: 0 }, { yaw });
+    for (let j = 0; j < 15; j++) for (let i = 0; i < 27; i++) {
+      const v = [((i + 0.5) / 13.5 - 1) * T * 1.8, (1 - (j + 0.5) / 7.5) * T, 1], l = Math.hypot(...v);
+      const P4 = c.pU.map((q, k) => q - (v[0] * c.pR[k] + v[1] * c.pT[k] + v[2] * c.pF[k]) / l);
+      const E = -P4[0], p = P4.slice(1), L = K.angularMomentum(c.x, p), Q = K.carterQ(c.x, p, E, a);
+      const R = (x) => (E * (x * x + a * a) - a * L) ** 2 - (x * x - 2 * x + a * a) * ((L - a * E) ** 2 + Q);
+      const o = K.rhs(c.x, p, E, a, {});
+      const outward = r > rp && o.w * (r * r - 2 * r + a * a) > E * (r * r + a * a) - a * L;
+      let sky = E > 0 && (r > rp || 2 * rp * E - a * L > 0);
+      for (let x = r * 1.0005; sky && x < 200; x *= 1.003) if (R(x) < 0) sky = false;      // 外面有势垒
+      if (sky && outward) { sky = false; for (let k = 0; k < 2000 && !sky; k++) if (R(r - ((r - rp) * k) / 2000) < 0) sky = true; }   // 向内要能折返
+      const f = K.trace(c.x, p, E, a, { h: 0.16, maxSteps: 1400, rEsc: 60 }).fate;
+      n++;
+      if ((f === 'sky') !== sky) wrong++;
+    }
+  }
+  assert.ok(wrong / n < 0.003, `${wrong}/${n} 条视线判错`);     // 只允许边界上的个别像素
+});

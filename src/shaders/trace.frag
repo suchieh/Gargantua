@@ -111,7 +111,7 @@ vec4 diskSample(vec3 x, Look k, float zz, float E, float L, float lod) {
   float dens = q.x * q.x * 6.0 * exp(1.7 * det);
   // 边缘：外缘逐渐散开，内缘在 ISCO 以内按坠落稀释
   float outer = outerEdge(k);
-  float inner = r >= u_rin ? 1.0 : exp(-5.0 * (u_rin - r) / max(u_rin - u_rp, 0.05));
+  float inner = r >= u_rin ? 1.0 : max(exp(-5.0 * (u_rin - r) / max(u_rin - u_rp, 0.05)) - 0.0067, 0.0);
   dens *= outer * inner;
 
   // ---- 频移 g = ν_观察 / ν_气体；相机处频率已归一为 1 ----
@@ -163,10 +163,10 @@ void traceRay(vec2 px, float dith, out vec3 col, out float T, out vec3 dir, out 
     if (outgoing && r < u_rp + u_capture) { crit = max(crit, sweep - 3.4); break; }
     float speed = length(v0);
     float rd = -dot(x, v0) / r;
-    if (r > u_rEsc && rd > 0.0) { esc = 1.0; crit = sweep - 5.0; break; }
+    if (r > u_rEsc && rd > 0.0) { esc = step(0.0, E);  crit = sweep - 5.0; break; }
 
     float far = 1.0 + min(r * 0.05, 1.5);
-    float k = speed / (r * far);
+    float k = max(speed / (r * far), 0.6 * length(f0) / length(p));   // 第二项：能层里 E ≈ 0 的光线
     if (outgoing) k += 1.8 * abs(rd) / max(r - u_rp, 1e-3);
     float d = -u_h / k;
 

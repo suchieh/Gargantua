@@ -242,7 +242,7 @@ export class Renderer {
     return {
       u_a: a, u_rp: outerHorizon(a), u_isco: isco(a), u_plungeEL: [el.E, el.L],
       u_camX: c.x, u_camR: c.r, u_pU: c.pU, u_pR: c.pR, u_pT: c.pT, u_pF: c.pF,
-      u_proj: view.proj, u_ph: photonOrbit(a), u_capture: captureMargin(a), u_rEsc: Math.max(2 * c.r, 60),
+      u_proj: view.proj, u_ph: photonOrbit(a), u_capture: captureMargin(a) * Math.min(Math.max((c.r - 2) / 4, 0.12), 1), u_rEsc: Math.max(2 * c.r, 60),
       u_disk: baker.tex, u_bbLUT: this.lut, u_detail: this.detail, u_lnr: baker.lnr, u_slice: [SLICE_DT, baker.kmin, baker.kmax, SLICE_LAYERS],
       u_texel: (baker.lnr[1] - baker.lnr[0]) / baker.size,
       u_time: scene.time, u_rin: rin, u_rout: scene.rout, u_thick: scene.thick,

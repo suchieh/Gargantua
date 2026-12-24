@@ -64,3 +64,13 @@ export function compareScene(P, time, aspect, flags, spins = [0, 0.9]) {
   }));
   return s;
 }
+
+// 坠入画面
+export function fallScene(P, fall, s, look, t0, fov, aspect, flags) {
+  const q = fall.state(s, look);
+  const S = sceneBase(P, t0 + q.diskTime, { fade: q.fade, ...flags });
+  S.exposure *= q.gain;
+  const t = Math.tan((fov * Math.PI) / 360);
+  S.views = [{ a: fall.a, rin: innerEdge(P, fall.a), cam: q.cam, proj: [t * aspect, t, 0, 0], rect: [0, 0, 1, 1] }];
+  return { scene: S, state: q };
+}

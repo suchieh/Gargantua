@@ -204,9 +204,10 @@ export function carterQ(x, p, E, a) {
 // 步长规则（着色器里同一条）：返回仿射参数步长。
 //   切向：每步转过的角度约为 h（远处放宽）；
 //   径向：只对“逼近过去视界”的光线生效，每步把到视界的距离缩小固定比例。
-export function affineStep(r, rp, speed, rdot, outgoing, h) {
+//   动量：能层里 E ≈ 0 的光线几乎停住，坐标速度很小而动量变化很快，再按动量的相对变化率限一次步长。
+export function affineStep(r, rp, speed, rdot, outgoing, h, dpRel = 0) {
   const far = 1 + Math.min(r / 20, 1.5);
-  let k = speed / (r * far);
+  let k = Math.max(speed / (r * far), 0.6 * dpRel);
   if (outgoing) k += (1.8 * rdot) / Math.max(r - rp, 1e-3);
   return h / k;
 }
@@ -233,6 +234,8 @@ export function trace(x0, p0, E, a, { h = 0.1, maxSteps = 2000, rEsc = 100, onSt
   const R = fp32 ? (v) => v.map(Math.fround) : (v) => v;
   // 视界以内：来自外部的光子必须满足 P(r₊) > 0，否则来自过去视界一侧，是黑的
   if (ksRadius(x, a) < rp && 2 * rp * E - a * L <= 0) return { fate: 'hole', steps: 0, x, p, t };
+  // E ≤ 0 的光子只能产生在能层里，不可能来自天空
+  const fromSky = E > 0;
   const k1 = {}, k2 = {}, k3 = {}, k4 = {};
   const add = (u, v, s) => [u[0] + s * v[0], u[1] + s * v[1], u[2] + s * v[2]];
   let rmin = Infinity;
@@ -246,11 +249,11 @@ export function trace(x0, p0, E, a, { h = 0.1, maxSteps = 2000, rEsc = 100, onSt
       if (r > rp && k1.w * D > P) return { fate: 'hole', steps: i, x, p, t, rmin };
     }
     const vr = -(x[0] * k1.dx[0] + x[1] * k1.dx[1] + x[2] * k1.dx[2]);
-    if (r > rEsc && vr > 0) return { fate: 'sky', steps: i, x, p, t, v: k1.dx.map((q) => -q), rmin };
+    if (r > rEsc && vr > 0) return { fate: fromSky ? 'sky' : 'hole', steps: i, x, p, t, v: k1.dx.map((q) => -q), rmin };
     const D = r * r - 2 * r + a * a;
     const out = r > rp && k1.w * D > E * (r * r + a * a) - a * L;
     // dr/dλ = ∇r·dx/dλ，这里用 ∇r ≈ x/r 即可（只影响步长）
-    const d = -affineStep(r, rp, Math.hypot(...k1.dx), Math.abs(vr) / r, out, h);
+    const d = -affineStep(r, rp, Math.hypot(...k1.dx), Math.abs(vr) / r, out, h, Math.hypot(...k1.dp) / Math.hypot(...p));
     rhs(add(x, k1.dx, d / 2), add(p, k1.dp, d / 2), E, a, k2);
     rhs(add(x, k2.dx, d / 2), add(p, k2.dp, d / 2), E, a, k3);
     rhs(add(x, k3.dx, d), add(p, k3.dp, d), E, a, k4);
