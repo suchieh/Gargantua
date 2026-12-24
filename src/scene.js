@@ -13,10 +13,10 @@ export const DEFAULTS = {
 // 机位只含镜头参数，切换时平滑移动
 export const PRESETS = [
   { id: 'default', name: '默认', cam: { incl: 81, azim: 270, dist: 27, fov: 44, roll: -9, panX: 0.10, panY: -0.03 } },
-  { id: 'top', name: '俯视', cam: { incl: 14, azim: 252, dist: 31, fov: 46, roll: 0, panX: 0, panY: 0 } },
+  { id: 'top', name: '正面俯视', cam: { incl: 14, azim: 252, dist: 31, fov: 46, roll: 0, panX: 0, panY: 0 } },
   { id: 'edge', name: '侧视', cam: { incl: 88.6, azim: 270, dist: 27, fov: 38, roll: 0, panX: 0, panY: 0 } },
   { id: 'close', name: '近景', cam: { incl: 79, azim: 232, dist: 11.5, fov: 58, roll: -5, panX: -0.16, panY: 0.10 } },
-  { id: 'below', name: '仰视', cam: { incl: 117, azim: 306, dist: 22, fov: 50, roll: 10, panX: -0.06, panY: 0.04 } },
+  { id: 'below', name: '盘下仰视', cam: { incl: 117, azim: 306, dist: 22, fov: 50, roll: 10, panX: -0.06, panY: 0.04 } },
 ];
 
 // 远星系：以默认机位的视线为参照摆放，让主星系落在黑洞背后附近，形成弧
@@ -58,7 +58,7 @@ export function orbitScene(P, time, aspect, flags) {
 // 自旋 0 / 0.9 对照：左右两半同机位、同参数，只有自旋不同
 export function compareScene(P, time, aspect, flags, spins = [0, 0.9]) {
   const s = sceneBase(P, time, flags);
-  const Q = { ...P, panX: 0, panY: 0, roll: 0 };
+  const Q = { ...P, panX: 0, panY: 0, roll: 0, fov: Math.min(P.fov * 1.4, 100) };   // 半幅画面窄，放宽视场
   s.views = spins.map((a, i) => ({
     a, rin: innerEdge(P, a), cam: orbitCamera(a, Q), proj: projection(Q, aspect / 2), rect: [i / 2, 0, 0.5, 1],
   }));

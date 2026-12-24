@@ -147,7 +147,7 @@ void traceRay(vec2 px, float dith, out vec3 col, out float T, out vec3 dir, out 
   col = vec3(0.0); T = 1.0; dir = vec3(0.0); esc = 0.0; crit = 0.0;
   float t = 0.0, sweep = 0.0, path = 0.0, order = -1.0;
   bool wasIn = false, inside = false;
-  float stepL = 0.0;
+  float stepL = 0.0, carry = 0.0;
   float camInside = step(u_camR, u_rp);
   if (camInside > 0.5 && 2.0 * u_rp * E - a * L <= 0.0) return;     // 视界以内：来自过去视界一侧，黑
 
@@ -204,9 +204,14 @@ void traceRay(vec2 px, float dith, out vec3 col, out float T, out vec3 dir, out 
         float coarse = 0.55 * hh, len = seg * (s1 - s0);
         coarse = max(coarse, len / float(u_sub));
         vec3 m0 = v0 * d, m1 = vn * d;
-        float l = inside ? stepL * dith : coarse * dith, last = 0.0;
+        float l = inside ? carry : coarse * dith, last = 0.0;
         for (int j = 0; j < 40; j++) {
-          if (j >= 2 * u_sub || l > len) break;
+          if (j >= 2 * u_sub + 1) break;
+          if (l > len) {
+            // 每一段的终点也要测一次，否则恰好落在两步之间的表面会晚一步才发现，盘上就出现细斜线
+            if (inside || last >= len) break;
+            l = len;
+          }
           vec3 q = hermite(mix(s0, s1, l / len), x, m0, xn, m1);
           float s = mix(s0, s1, l / len);
           Look k = locate(q, tBase + dtS * s);
@@ -221,7 +226,7 @@ void traceRay(vec2 px, float dith, out vec3 col, out float T, out vec3 dir, out 
             }
             inside = true;
             stepL = 0.10 * hh;
-            l = hi + stepL * dith;
+            l = hi + stepL * 0.5;
             continue;
           }
           if (!valid) { inside = false; last = l; l += coarse; continue; }
@@ -260,6 +265,7 @@ void traceRay(vec2 px, float dith, out vec3 col, out float T, out vec3 dir, out 
           T *= ex;
           if (T < 0.003) break;
         }
+        carry = inside ? max(l - len, 0.0) : 0.0;                     // 跨段时接着原来的位置走，不重新起步
         if (T < 0.003) { T = 0.0; crit = max(crit, sweep - 4.0); break; }
       }
     }

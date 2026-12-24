@@ -154,6 +154,7 @@ void main() {
     hist.rgb = clamp(hist.rgb, mn - pad, mx + pad);
   }
   float w = beta + 0.03;
-  float W = min(hist.a, u_maxW);
+  // 阴影边缘与光子环的几何不随盘转动，可以多累积几帧，细线才连续
+  float W = min(hist.a, u_maxW * (hole > 0.02 && hole < 0.98 && u_maxW > 4.0 ? 4.0 : 1.0));
   fragColor = vec4(mix(hist.rgb, cur, w / (W + w)), W + w);
 }
