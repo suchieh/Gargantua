@@ -1,14 +1,14 @@
 {
   "name": "gargantua",
   "private": true,
-  "version": "1.0.0",
-  "description": "浏览器实时运行的史瓦西黑洞光线追踪渲染器（WebGL2）",
+  "version": "2.0.0",
+  "description": "浏览器实时运行的克尔（自转）黑洞光线追踪渲染器（WebGL2）",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "screenshots": "node scripts/capture.cjs"
+    "test": "node --test test/*.test.js"
   },
   "devDependencies": {
     "vite": "^8.4.4"
